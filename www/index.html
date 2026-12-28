@@ -246,6 +246,10 @@ table.reg select{min-height:40px;padding:5px 8px;max-width:100%}
 .form-error{color:var(--red);font-weight:700;margin:12px 0 0}
 .form-error[hidden]{display:none}
 textarea.paste{width:100%;min-height:118px;font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.6}
+.freq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.freq-dirty{font-size:12.5px;font-weight:700;color:var(--amber);margin-left:10px}
+.freq-dirty[hidden]{display:none}
+.flag-tag.freq{color:var(--green-deep)}
 .roster-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:8px}
 .roster-list{list-style:none;margin:0;padding:0;border:1px solid var(--line-strong);background:var(--sheet)}
 .roster-list li{padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -335,7 +339,7 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.3.0</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.0</div>
   <h1>員工健康檢查<br>職類對照表</h1>
   <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋感染管制加作＋食安供膳</b>勾選對照，附科室單位建議、<b>人員名冊健檢追蹤</b>、特殊作業暴露清冊與感管加作清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點、感染管制室確認後，才是院方規定。</p>
   <div class="stamp">待確認</div>
@@ -377,11 +381,12 @@ body.print-mode .mobile-list{display:none!important}
     </article>
   </div>
   <div class="freq" aria-label="檢查頻率">
-    <div><div class="k">65 歲以上</div><div class="v">每年 1 次</div></div>
-    <div><div class="k">40 歲以上未滿 65 歲</div><div class="v">每 3 年 1 次</div></div>
-    <div><div class="k">未滿 40 歲</div><div class="v">每 5 年 1 次</div></div>
-    <div><div class="k">特別危害健康作業</div><div class="v"><em>每年</em> 1 次特殊健檢</div></div>
+    <div><div class="k">65 歲以上</div><div class="v" id="freq-strip-65">每年 1 次</div></div>
+    <div><div class="k">40 歲以上未滿 65 歲</div><div class="v" id="freq-strip-40">每 3 年 1 次</div></div>
+    <div><div class="k">未滿 40 歲</div><div class="v" id="freq-strip-under40">每 5 年 1 次</div></div>
+    <div><div class="k">特別危害健康作業</div><div class="v" id="freq-strip-special"><em>每年</em> 1 次特殊健檢</div></div>
   </div>
+  <p class="sub" style="margin-top:8px">檢查頻率可在「人員名冊」頁修正（法定預設：65 歲以上每年、40–65 歲每 3 年、未滿 40 歲每 5 年、特殊每年）；上方為目前全域設定。</p>
 
   <div class="print-note">列印版面已開啟：請用瀏覽器或裝置的列印功能輸出（建議橫向）。再按一次「列印版面」可返回編輯。</div>
 
@@ -424,7 +429,21 @@ body.print-mode .mobile-list{display:none!important}
 <!-- ============ 人員名冊 ============ -->
 <section id="tab-roster" hidden>
   <h2>人員名冊與健檢追蹤</h2>
-  <p class="sub">鍵入或批次貼上各科室人員，追蹤並修正人員狀況：科室（52 科室單位下拉）、七職類、職稱（主任、護理長等常用下拉或自填）、狀態（在職／調科／離職／留停）、上次健檢日期與下次到期（<b>特殊作業每年</b>；一般依年齡 65 歲以上每年、40 歲以上未滿 65 歲每 3 年、未滿 40 歲每 5 年）。應檢項目依職類對照表勾選與特殊作業／感管／供膳標記自動帶入，標記可逐人修正。<b>個資提醒：本名冊不存身分證字號</b>（員編欄會擋下身分證格式），也不存檢查結果；出生年僅供頻率推算，可留空（以 3 年估算）。名冊納入 JSON 備份與 Supabase 同步包，分享同步設定前請先評估。</p>
+  <p class="sub">鍵入或批次貼上各科室人員，追蹤並修正人員狀況：科室（52 科室單位下拉）、七職類、職稱（主任、護理長等常用下拉或自填）、狀態（在職／調科／離職／留停）、上次健檢日期與下次到期。<b>檢查頻率可修正</b>：下方全域設定可改一般三段年齡、特殊、感管、供膳的年數（可重置法定預設），每位人員也可覆寫個人頻率；到期取適用軌道中最短週期，即時重算。應檢項目依職類對照表勾選與特殊作業／感管／供膳標記自動帶入，標記可逐人修正。<b>個資提醒：本名冊不存身分證字號</b>（員編欄會擋下身分證格式），也不存檢查結果；出生年僅供頻率推算，可留空（以 40–65 歲頻率估算）。名冊與頻率設定納入 JSON 備份與 Supabase 同步包，分享同步設定前請先評估。</p>
+
+  <form class="reg" id="freq-form">
+    <h3>檢查頻率設定（全域）<span class="freq-dirty" id="freq-dirty" hidden>未儲存，下方到期已依草稿即時預覽重算</span></h3>
+    <p class="sub" style="margin-bottom:12px">法定預設：一般未滿 40 歲每 5 年、40–65 歲每 3 年、65 歲以上每年、特殊健康檢查每年、感管加作每年、供膳檢查每年。院方做法不同時可改年數；感管／供膳可選「不納入到期推算」。每位人員另可在編輯表單覆寫個人頻率，覆寫優先於全域設定。</p>
+    <div class="freq-grid" id="freq-grid"></div>
+    <div class="form-acts">
+      <button class="btn" type="button" id="btn-freq-save" disabled>儲存頻率設定</button>
+      <button class="btn ghost" type="button" id="btn-freq-revert" hidden>還原未儲存修改</button>
+      <button class="btn ghost" type="button" id="btn-freq-reset">重置法定預設</button>
+      <button class="btn danger" type="button" id="btn-freq-reset-confirm" hidden>確定重置為法定預設</button>
+      <button class="btn ghost" type="button" id="btn-freq-reset-cancel" hidden>取消</button>
+      <span class="saved" id="saved-freq"></span>
+    </div>
+  </form>
 
   <div class="roster-stats" id="roster-stats" aria-label="名冊總覽"></div>
   <div class="toolbar" style="margin-top:0">
@@ -488,12 +507,16 @@ body.print-mode .mobile-list{display:none!important}
         <label for="person-last">上次健檢日期</label>
         <input type="date" id="person-last" aria-label="上次健檢日期">
       </div>
+      <div class="field">
+        <label for="person-interval">個人檢查頻率（覆寫全域）</label>
+        <select id="person-interval"></select>
+      </div>
       <div class="field wide">
         <label>追蹤標記（依職類／科室自動帶入，可修正）</label>
         <div class="flag-row">
-          <label><input type="checkbox" class="sq" id="person-flag-special" aria-label="特殊作業（每年健檢）">特殊作業（每年健檢）</label>
-          <label><input type="checkbox" class="sq" id="person-flag-infection" aria-label="感管加作">感管加作</label>
-          <label><input type="checkbox" class="sq" id="person-flag-food" aria-label="供膳檢查">供膳檢查</label>
+          <label><input type="checkbox" class="sq" id="person-flag-special" aria-label="特殊作業"><span id="flag-label-special">特殊作業（每年健檢）</span></label>
+          <label><input type="checkbox" class="sq" id="person-flag-infection" aria-label="感管加作"><span id="flag-label-infection">感管加作（每年）</span></label>
+          <label><input type="checkbox" class="sq" id="person-flag-food" aria-label="供膳檢查"><span id="flag-label-food">供膳檢查（每年）</span></label>
         </div>
         <p class="req-note" id="person-req-note"></p>
       </div>
@@ -511,7 +534,7 @@ body.print-mode .mobile-list{display:none!important}
 
   <form class="reg" id="roster-import-form">
     <h3>批次貼上匯入／CSV 匯入</h3>
-    <p class="sub" style="margin-bottom:12px">從 Excel 複製貼上，一列一人，欄位以 Tab、逗號或空白分隔，順序不限，例：「王小明　護理科　護理　護理長　A0123　2020-01-15」。科室、職類、常用職稱（主任、護理長等）、狀態、日期會自動辨識，第二個日期視為上次健檢日期；可加「特殊／感管／供膳」標記，未加則依職類科室自動帶入。也可匯入本頁匯出的 CSV（依表頭對應）。匯入前先預覽，重複者（員編或姓名＋科室相同）自動略過。請勿貼上身分證字號。</p>
+    <p class="sub" style="margin-bottom:12px">從 Excel 複製貼上，一列一人，欄位以 Tab、逗號或空白分隔，順序不限，例：「王小明　護理科　護理　護理長　A0123　2020-01-15」。科室、職類、常用職稱（主任、護理長等）、狀態、日期會自動辨識，第二個日期視為上次健檢日期；可加「特殊／感管／供膳」標記，未加則依職類科室自動帶入；可加「每2年」設定個人頻率覆寫，未加則依全域設定。CSV 表頭「個人頻率（年）」也會對應。也可匯入本頁匯出的 CSV（依表頭對應）。匯入前先預覽，重複者（員編或姓名＋科室相同）自動略過。請勿貼上身分證字號。</p>
     <div class="field">
       <label for="roster-paste">貼上名冊（每列一人）</label>
       <textarea class="paste" id="roster-paste" placeholder="王小明&#9;護理科&#9;護理&#9;護理長&#9;A0123&#9;2020-01-15"></textarea>
@@ -675,7 +698,7 @@ body.print-mode .mobile-list{display:none!important}
 <!-- ============ 資料同步 ============ -->
 <section id="tab-sync" hidden>
   <h2>資料同步與備份</h2>
-  <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋感管加作清冊＋人員名冊</b>全包。未設定 Supabase 時資料只存本機瀏覽器；設定後以手動上傳／下載與雲端交換，避免覆蓋他人剛改的內容，衝突時會以時間新舊提示確認。</p>
+  <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋感管加作清冊＋人員名冊＋檢查頻率設定</b>全包。未設定 Supabase 時資料只存本機瀏覽器；設定後以手動上傳／下載與雲端交換，避免覆蓋他人剛改的內容，衝突時會以時間新舊提示確認。</p>
 
   <div class="sync-strip" aria-label="同步狀態">
     <div><div class="k">同步狀態</div><div class="v plain" id="sync-state">本機模式</div></div>
@@ -687,7 +710,7 @@ body.print-mode .mobile-list{display:none!important}
   <div class="sync-grid">
     <div class="panel">
       <h3><span class="no">A</span>JSON 匯出／匯入備份</h3>
-      <p>免帳號。匯出檔名含日期，可存雲端硬碟或傳到另一台裝置匯入；<b>匯入會覆蓋</b>目前的勾選、兩份清冊與人員名冊（舊備份無名冊欄位時保留現有名冊），確認前會先顯示內容摘要。備份檔不含 Supabase 設定與金鑰。</p>
+      <p>免帳號。匯出檔名含日期，可存雲端硬碟或傳到另一台裝置匯入；<b>匯入會覆蓋</b>目前的勾選、兩份清冊、人員名冊與檢查頻率設定（舊備份無名冊／頻率欄位時保留現有），確認前會先顯示內容摘要。備份檔不含 Supabase 設定與金鑰。</p>
       <p class="counts" id="backup-counts">目前資料：—</p>
       <div class="form-acts" style="margin-top:0">
         <button class="btn" type="button" id="btn-json-export">匯出 JSON 備份</button>
@@ -725,7 +748,7 @@ body.print-mode .mobile-list{display:none!important}
       </div>
       <div class="preview" id="sync-conflict" hidden></div>
       <div class="msg" id="sync-msg" role="status" aria-live="polite" hidden></div>
-      <div class="warn-note"><b>金鑰安全：</b>本頁只收 anon public key，拒絕 service_role key 與密碼。依下方 SQL 的存取政策，拿到 anon key 的人即可讀寫這份資料，請只在院內可信人員間分享設定，勿公開貼出。同步包含人員名冊（姓名、員編、科室、職稱、健檢日期），不含身分證字號與檢查結果數值；名冊屬個資，分享設定前請先評估，清冊備註也不要登錄個人健康檢查結果。</div>
+      <div class="warn-note"><b>金鑰安全：</b>本頁只收 anon public key，拒絕 service_role key 與密碼。依下方 SQL 的存取政策，拿到 anon key 的人即可讀寫這份資料，請只在院內可信人員間分享設定，勿公開貼出。同步包含人員名冊（姓名、員編、科室、職稱、健檢日期、個人頻率覆寫）與檢查頻率設定，不含身分證字號與檢查結果數值；名冊屬個資，分享設定前請先評估，清冊備註也不要登錄個人健康檢查結果。</div>
     </div>
   </div>
 
@@ -782,7 +805,7 @@ create trigger jiankang_touch
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.3.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>公版使用說明（v1.4.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
   <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），感管加作須經感染管制室確認，廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
@@ -919,7 +942,7 @@ var INF_SEED = [
 
 /* ================= 儲存 ================= */
 var LS = {checks:"eh-matrix-checks-v1", exp:"eh-exposure-v1", inf:"eh-infection-v1",
-          roster:"eh-roster-v1",
+          roster:"eh-roster-v1", freq:"eh-frequency-v1",
           meta:"eh-sync-meta-v1", supabase:"eh-supabase-settings-v1"};
 /* 同步中繼資料：本機修改時間／雲端時間／未上傳旗標。初始載入與套用雲端、匯入資料時抑制標記。 */
 var SYNC_SUPPRESS = true;
@@ -944,7 +967,7 @@ function load(key, fallback){
 }
 function save(key, val, elId){
   try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
-  if (key === LS.checks || key === LS.exp || key === LS.inf || key === LS.roster) touchLocalData();
+  if (key === LS.checks || key === LS.exp || key === LS.inf || key === LS.roster || key === LS.freq) touchLocalData();
   if (elId){
     var el = document.getElementById(elId);
     if (el){
@@ -1159,6 +1182,34 @@ document.querySelector(".tabs").addEventListener("click", function(e){
 /* 人員名冊狀態（起始空白；邏輯見下方名冊區塊） */
 var personnel = load(LS.roster, []);
 if (!Array.isArray(personnel)) personnel = [];
+personnel.forEach(function(p){
+  if (!(typeof p.intervalYears === "number" && Number.isInteger(p.intervalYears) &&
+        p.intervalYears >= 1 && p.intervalYears <= 10)) p.intervalYears = null;
+});
+/* 檢查頻率全域設定（年）；感管／供膳 0 表示不納入到期推算。
+   法定預設 5/3/1/1/1/1。freqDraft 為未儲存草稿，改動即時預覽重算。 */
+var DEFAULT_FREQUENCY_SETTINGS = {generalUnder40:5, general40To65:3, general65Plus:1,
+                                  special:1, infection:1, food:1};
+function parseFrequencySettings(raw){
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  function num(v, min){
+    return (typeof v === "number" && Number.isInteger(v) && v >= min && v <= 10) ? v : null;
+  }
+  var out = {
+    generalUnder40: num(raw.generalUnder40, 1),
+    general40To65: num(raw.general40To65, 1),
+    general65Plus: num(raw.general65Plus, 1),
+    special: num(raw.special, 1),
+    infection: num(raw.infection, 0),
+    food: num(raw.food, 0)
+  };
+  for (var k in out) if (out[k] === null) return null;
+  return out;
+}
+var frequencySettings = parseFrequencySettings(load(LS.freq, null)) ||
+  Object.assign({}, DEFAULT_FREQUENCY_SETTINGS);
+var freqDraft = Object.assign({}, frequencySettings);
+function freqText(years){ return years === 1 ? "每年" : "每 " + years + " 年"; }
 personnel.forEach(function(p){ if (p && typeof p.title !== "string") p.title = ""; });
 
 /* ================= 科室頁 ================= */
@@ -1529,18 +1580,29 @@ function isActivePerson(p){
   return p.employmentStatus === "在職" || p.employmentStatus === "調科";
 }
 function checkInfo(p){
+  var settings = freqDraft;
   var today = new Date();
   today.setHours(0,0,0,0);
-  var intervalYears = 3;
-  var basis = "未填出生年，以 3 年估算";
-  if (p.specialFlag){
-    intervalYears = 1;
-    basis = "特殊健康檢查每年";
-  } else if (p.birthYear){
-    var age = today.getFullYear() - p.birthYear;
-    if (age >= 65){ intervalYears = 1; basis = "65 歲以上每年"; }
-    else if (age >= 40){ intervalYears = 3; basis = "40 歲以上未滿 65 歲每 3 年"; }
-    else { intervalYears = 5; basis = "未滿 40 歲每 5 年"; }
+  var intervalYears, basis;
+  if (typeof p.intervalYears === "number" && p.intervalYears >= 1){
+    intervalYears = p.intervalYears;
+    basis = "個人覆寫" + freqText(intervalYears);
+  } else {
+    var tracks = [];
+    if (p.birthYear){
+      var age = today.getFullYear() - p.birthYear;
+      if (age >= 65) tracks.push({years: settings.general65Plus, label: "65 歲以上" + freqText(settings.general65Plus)});
+      else if (age >= 40) tracks.push({years: settings.general40To65, label: "40–65 歲" + freqText(settings.general40To65)});
+      else tracks.push({years: settings.generalUnder40, label: "未滿 40 歲" + freqText(settings.generalUnder40)});
+    } else {
+      tracks.push({years: settings.general40To65, label: "未填出生年，以" + freqText(settings.general40To65) + "估算"});
+    }
+    if (p.specialFlag) tracks.push({years: settings.special, label: "特殊健康檢查" + freqText(settings.special)});
+    if (p.infectionFlag && settings.infection > 0) tracks.push({years: settings.infection, label: "感管加作" + freqText(settings.infection)});
+    if (p.foodFlag && settings.food > 0) tracks.push({years: settings.food, label: "供膳檢查" + freqText(settings.food)});
+    intervalYears = Math.min.apply(null, tracks.map(function(x){ return x.years; }));
+    basis = tracks.filter(function(x){ return x.years === intervalYears; })
+                  .map(function(x){ return x.label; }).join("、");
   }
   var active = isActivePerson(p);
   var last = parseDateStr(p.lastCheckDate);
@@ -1621,6 +1683,7 @@ function parseRosterText(text){
     title: col(["職稱","職務","職銜"]),
     hireDate: col(["到職"]), birthYear: col(["出生年","出生"]),
     status: col(["在職狀態","人員狀態","狀態"]), lastCheck: col(["上次健檢","最近健檢","健檢日期"]),
+    interval: col(["個人頻率", "頻率覆寫", "檢查頻率"]),
     special: col(["特殊"]), infection: col(["感管"]), food: col(["供膳"]), note: col(["備註"])
   } : null;
   var dataRows = hasHeader ? rows.slice(1) : rows;
@@ -1649,6 +1712,10 @@ function parseRosterText(text){
         birthYear: /^\d{4}$/.test(birthRaw) ? Number(birthRaw) : null,
         employmentStatus: EMP_STATUS.indexOf(statusRaw) >= 0 ? statusRaw : "在職",
         lastCheckDate: normalizeDateStr(get(idx.lastCheck)),
+        intervalYears: (function(){
+          var m = String(get(idx.interval)).trim().match(/^(?:每)?([1-9]|10)(?:年)?$/);
+          return m ? Number(m[1]) : null;
+        })(),
         specialFlag: idx.special >= 0 && get(idx.special) !== "" ? truthyFlag(get(idx.special)) : flags.specialFlag,
         infectionFlag: idx.infection >= 0 && get(idx.infection) !== "" ? truthyFlag(get(idx.infection)) : flags.infectionFlag,
         foodFlag: idx.food >= 0 && get(idx.food) !== "" ? truthyFlag(get(idx.food)) : flags.foodFlag,
@@ -1659,7 +1726,7 @@ function parseRosterText(text){
         ? cells[0].split(/\s+/).filter(Boolean)
         : cells.filter(Boolean);
       var rest = [], dept2 = "", cat2 = "", title2 = "", status2 = "在職", dates = [];
-      var special = false, infection = false, food = false, flagSeen = false;
+      var special = false, infection = false, food = false, flagSeen = false, interval2 = null;
       tokens.forEach(function(token){
         if (catNames.indexOf(token) >= 0) cat2 = token;
         else if (COMMON_TITLES.indexOf(token) >= 0) title2 = token;
@@ -1669,6 +1736,8 @@ function parseRosterText(text){
         else if (token === "特殊" || token === "特殊作業"){ special = true; flagSeen = true; }
         else if (token === "感管"){ infection = true; flagSeen = true; }
         else if (token === "供膳"){ food = true; flagSeen = true; }
+        else if (/^每([1-9]|10)年$/.test(token)) interval2 = Number(token.match(/^每([1-9]|10)年$/)[1]);
+        else if (/^頻率([1-9]|10)$/.test(token)) interval2 = Number(token.match(/^頻率([1-9]|10)$/)[1]);
         else rest.push(token);
       });
       var finalCat = cat2 || deptCatName(dept2) || "行政";
@@ -1678,6 +1747,7 @@ function parseRosterText(text){
         category: finalCat, title: title2,
         hireDate: dates[0] || "", birthYear: null, employmentStatus: status2,
         lastCheckDate: dates[1] || "",
+        intervalYears: interval2,
         specialFlag: flagSeen ? special : flags2.specialFlag,
         infectionFlag: flagSeen ? infection : flags2.infectionFlag,
         foodFlag: flagSeen ? food : flags2.foodFlag,
@@ -1719,6 +1789,11 @@ function parseRosterText(text){
   document.getElementById("roster-cat-filter").innerHTML =
     "<option value=''>全部職類</option>" +
     CATS.map(function(c){ return "<option>" + c.name + "</option>"; }).join("");
+  document.getElementById("person-interval").innerHTML =
+    "<option value=''>依全域設定</option>" +
+    [1,2,3,4,5,6,7,8,9,10].map(function(y){
+      return "<option value='" + y + "'>個人覆寫" + freqText(y) + "</option>";
+    }).join("");
   document.getElementById("person-title").innerHTML =
     "<option value=''>請選擇職稱（可留空）</option>" +
     COMMON_TITLES.map(function(t){ return "<option>" + t + "</option>"; }).join("") +
@@ -1825,6 +1900,8 @@ document.getElementById("person-form").addEventListener("submit", function(e){
     birthYear: birthRaw === "" ? null : Number(birthRaw),
     employmentStatus: document.getElementById("person-status").value,
     lastCheckDate: document.getElementById("person-last").value,
+    intervalYears: document.getElementById("person-interval").value === ""
+      ? null : Number(document.getElementById("person-interval").value),
     specialFlag: like.specialFlag,
     infectionFlag: like.infectionFlag,
     foodFlag: like.foodFlag,
@@ -2069,6 +2146,8 @@ function renderRoster(){
         (p.specialFlag ? "<span class='flag-tag special'>特殊作業</span>" : "") +
         (p.infectionFlag ? "<span class='flag-tag other'>感管</span>" : "") +
         (p.foodFlag ? "<span class='flag-tag other'>供膳</span>" : "") +
+        (typeof p.intervalYears === "number" && p.intervalYears >= 1
+          ? "<span class='flag-tag freq'>個人頻率" + freqText(p.intervalYears) + "</span>" : "") +
         "<span class='person-acts'>" +
           (isActivePerson(p) && info.status !== "已檢"
             ? "<button type='button' class='btn small ghost' data-person-act='checked' data-id='" + esc(p.id) +
@@ -2153,6 +2232,8 @@ document.getElementById("roster-list").addEventListener("click", function(e){
     document.getElementById("person-status").value =
       EMP_STATUS.indexOf(p.employmentStatus) >= 0 ? p.employmentStatus : "在職";
     document.getElementById("person-last").value = normalizeDateStr(p.lastCheckDate || "");
+    document.getElementById("person-interval").value =
+      (typeof p.intervalYears === "number" && p.intervalYears >= 1) ? String(p.intervalYears) : "";
     setFormFlags(p);
     document.getElementById("person-note").value = p.note || "";
     document.getElementById("person-form-title").textContent = "修正人員資料：" + p.name;
@@ -2179,7 +2260,7 @@ document.getElementById("roster-list").addEventListener("click", function(e){
 });
 document.getElementById("btn-csv-roster").addEventListener("click", function(){
   var rows = [["姓名","員編","科室","職稱","職類","到職日","出生年","狀態","上次健檢日期",
-               "下次到期","健檢狀態","頻率依據","特殊作業","感管","供膳","應檢項目","備註"]];
+               "個人頻率（年）","下次到期","健檢狀態","頻率依據","特殊作業","感管","供膳","應檢項目","備註"]];
   personnel.forEach(function(p){
     var info = checkInfo(p);
     var items = requiredGroups(p).map(function(g){
@@ -2187,14 +2268,101 @@ document.getElementById("btn-csv-roster").addEventListener("click", function(){
     }).filter(Boolean).join("；");
     rows.push([p.name, p.employeeNo || "", p.department || "", p.title || "", p.category,
       p.hireDate || "", p.birthYear == null ? "" : String(p.birthYear),
-      p.employmentStatus, p.lastCheckDate || "", info.nextDue, info.status, info.basis,
+      p.employmentStatus, p.lastCheckDate || "",
+      (typeof p.intervalYears === "number" && p.intervalYears >= 1) ? String(p.intervalYears) : "",
+      info.nextDue, info.status, info.basis,
       p.specialFlag ? "是" : "否", p.infectionFlag ? "是" : "否",
       p.foodFlag ? "是" : "否", items, p.note || ""]);
   });
   downloadCSV("人員名冊.csv", rows);
 });
 
+/* ---------- 全域檢查頻率設定 ---------- */
+var FREQ_FIELDS = [
+  ["generalUnder40", "一般・未滿 40 歲", false],
+  ["general40To65", "一般・40–65 歲", false],
+  ["general65Plus", "一般・65 歲以上", false],
+  ["special", "特殊健康檢查", false],
+  ["infection", "感管加作", true],
+  ["food", "供膳檢查", true]
+];
+function freqDirty(){
+  return JSON.stringify(freqDraft) !== JSON.stringify(frequencySettings);
+}
+function renderFrequencySettings(){
+  document.getElementById("freq-grid").innerHTML = FREQ_FIELDS.map(function(f){
+    var key = f[0], label = f[1], allowOff = f[2];
+    var opts = (allowOff
+      ? "<option value='0'" + (freqDraft[key] === 0 ? " selected" : "") + ">不納入到期推算</option>"
+      : "") +
+      [1,2,3,4,5,6,7,8,9,10].map(function(y){
+        return "<option value='" + y + "'" + (freqDraft[key] === y ? " selected" : "") + ">" +
+          freqText(y) + (y === DEFAULT_FREQUENCY_SETTINGS[key] ? "（法定預設）" : "") + "</option>";
+      }).join("");
+    return "<div class='field'><label for='freq-" + key + "'>" + label + "</label>" +
+      "<select id='freq-" + key + "' data-freq-key='" + key + "' aria-label='" + label + "頻率'>" +
+      opts + "</select></div>";
+  }).join("");
+  var dirty = freqDirty();
+  document.getElementById("freq-dirty").hidden = !dirty;
+  document.getElementById("btn-freq-save").disabled = !dirty;
+  document.getElementById("btn-freq-revert").hidden = !dirty;
+  document.getElementById("freq-strip-65").textContent = freqText(freqDraft.general65Plus) + " 1 次";
+  document.getElementById("freq-strip-40").textContent = freqText(freqDraft.general40To65) + " 1 次";
+  document.getElementById("freq-strip-under40").textContent = freqText(freqDraft.generalUnder40) + " 1 次";
+  document.getElementById("freq-strip-special").innerHTML =
+    "<em>" + freqText(freqDraft.special) + "</em> 1 次特殊健檢";
+  document.getElementById("flag-label-special").textContent =
+    "特殊作業（" + freqText(freqDraft.special) + "健檢）";
+  document.getElementById("flag-label-infection").textContent =
+    "感管加作（" + (freqDraft.infection === 0 ? "不納入到期" : freqText(freqDraft.infection)) + "）";
+  document.getElementById("flag-label-food").textContent =
+    "供膳檢查（" + (freqDraft.food === 0 ? "不納入到期" : freqText(freqDraft.food)) + "）";
+}
+function saveFrequencySettings(settings){
+  frequencySettings = Object.assign({}, settings);
+  freqDraft = Object.assign({}, settings);
+  save(LS.freq, frequencySettings, "saved-freq");
+  renderFrequencySettings();
+  renderRoster();
+  rosterMsg("ok", JSON.stringify(settings) === JSON.stringify(DEFAULT_FREQUENCY_SETTINGS)
+    ? "<b>檢查頻率已重置為法定預設</b>，下次到期已即時重算。"
+    : "<b>檢查頻率設定已儲存</b>，下次到期已即時重算。");
+}
+document.getElementById("freq-grid").addEventListener("change", function(e){
+  var key = e.target.dataset && e.target.dataset.freqKey;
+  if (!key) return;
+  freqDraft[key] = Number(e.target.value);
+  renderFrequencySettings();
+  renderRoster();
+});
+document.getElementById("btn-freq-save").addEventListener("click", function(){
+  saveFrequencySettings(freqDraft);
+});
+document.getElementById("btn-freq-revert").addEventListener("click", function(){
+  freqDraft = Object.assign({}, frequencySettings);
+  renderFrequencySettings();
+  renderRoster();
+});
+document.getElementById("btn-freq-reset").addEventListener("click", function(){
+  document.getElementById("btn-freq-reset").hidden = true;
+  document.getElementById("btn-freq-reset-confirm").hidden = false;
+  document.getElementById("btn-freq-reset-cancel").hidden = false;
+});
+document.getElementById("btn-freq-reset-cancel").addEventListener("click", function(){
+  document.getElementById("btn-freq-reset").hidden = false;
+  document.getElementById("btn-freq-reset-confirm").hidden = true;
+  document.getElementById("btn-freq-reset-cancel").hidden = true;
+});
+document.getElementById("btn-freq-reset-confirm").addEventListener("click", function(){
+  document.getElementById("btn-freq-reset").hidden = false;
+  document.getElementById("btn-freq-reset-confirm").hidden = true;
+  document.getElementById("btn-freq-reset-cancel").hidden = true;
+  saveFrequencySettings(DEFAULT_FREQUENCY_SETTINGS);
+});
+
 /* ================= 初始化 ================= */
+renderFrequencySettings();
 renderMatrix();
 renderDepts();
 renderRoster();
@@ -2204,8 +2372,9 @@ renderInfections();
 <script>
 "use strict";
 /* ================= 資料同步：JSON 備份 + Supabase =================
-   資料包全包：勾選 checks + 暴露清冊 exposures + 感管清冊 infections + 人員名冊 personnel。
-   舊備份無 personnel 欄位時驗證結果為 null，套用時保留現有名冊。
+   資料包全包：勾選 checks + 暴露清冊 exposures + 感管清冊 infections + 人員名冊 personnel
+   + 檢查頻率設定 frequencySettings（同步包 version 4）。
+   舊備份無 personnel／frequencySettings 欄位時驗證結果為 null，套用時保留現有。
    Supabase 表 jiankang_state 單列 id='main'，data jsonb 存資料包，updated_at 記時間。
    設定（Project URL + anon key）只存本機 localStorage，不進備份檔；不收密碼/service_role。 */
 var PKG_APP = "employee-health-examination";
@@ -2253,11 +2422,13 @@ function buildPackage(){
   return {
     app: PKG_APP,
     schemaVersion: 1,
+    version: 4,
     exportedAt: new Date().toISOString(),
     checks: JSON.parse(JSON.stringify(checks)),
     exposures: JSON.parse(JSON.stringify(exposures)),
     infections: JSON.parse(JSON.stringify(infections)),
-    personnel: JSON.parse(JSON.stringify(personnel))
+    personnel: JSON.parse(JSON.stringify(personnel)),
+    frequencySettings: Object.assign({}, frequencySettings)
   };
 }
 function validatePackage(raw){
@@ -2324,6 +2495,8 @@ function validatePackage(raw){
         employmentStatus: EMP_STATUS.indexOf(p.employmentStatus) >= 0
           ? p.employmentStatus : "在職",
         lastCheckDate: strField(p.lastCheckDate).slice(0, 20),
+        intervalYears: (typeof p.intervalYears === "number" && Number.isInteger(p.intervalYears) &&
+          p.intervalYears >= 1 && p.intervalYears <= 10) ? p.intervalYears : null,
         specialFlag: p.specialFlag === true,
         infectionFlag: p.infectionFlag === true,
         foodFlag: p.foodFlag === true,
@@ -2333,9 +2506,11 @@ function validatePackage(raw){
   }
   return {ok:true, pkg:{
     app: PKG_APP, schemaVersion: 1,
+    version: (typeof raw.version === "number") ? raw.version : 1,
     exportedAt: (raw.exportedAt && !isNaN(Date.parse(raw.exportedAt))) ? raw.exportedAt : null,
     checks: normChecks, exposures: normExp, infections: normInf,
-    personnel: normPersonnel, rosterIdBlanked: rosterIdBlanked
+    personnel: normPersonnel, rosterIdBlanked: rosterIdBlanked,
+    frequencySettings: parseFrequencySettings(raw.frequencySettings)
   }};
 }
 function applyPackage(pkg, mode, cloudUpdatedAt){
@@ -2346,13 +2521,19 @@ function applyPackage(pkg, mode, cloudUpdatedAt){
     infections = pkg.infections;
     if (pkg.personnel !== null && pkg.personnel !== undefined)
       personnel = pkg.personnel;
+    if (pkg.frequencySettings !== null && pkg.frequencySettings !== undefined){
+      frequencySettings = Object.assign({}, pkg.frequencySettings);
+      freqDraft = Object.assign({}, pkg.frequencySettings);
+    }
     save(LS.checks, checks, "saved-matrix");
     save(LS.exp, exposures, "saved-exp");
     save(LS.inf, infections, "saved-inf");
     save(LS.roster, personnel, "saved-roster");
+    save(LS.freq, frequencySettings, "saved-freq");
   } finally { SYNC_SUPPRESS = false; }
   cancelExpEdit();
   resetPersonForm();
+  renderFrequencySettings();
   expandedPersonId = null;
   renderMatrix();
   renderDepts();
@@ -2373,12 +2554,23 @@ function applyPackage(pkg, mode, cloudUpdatedAt){
   syncMetaSave(m);
   renderSyncStatus();
 }
-function countsHtml(checkObj, expArr, infArr, personnelArr){
+function freqSummaryHtml(fs){
+  if (fs === null || fs === undefined)
+    return "檢查頻率設定（舊備份無此欄，匯入保留現有設定）";
+  return "檢查頻率設定（一般未滿40" + freqText(fs.generalUnder40) +
+    "／40–65歲" + freqText(fs.general40To65) +
+    "／65歲以上" + freqText(fs.general65Plus) +
+    "／特殊" + freqText(fs.special) +
+    "／感管" + (fs.infection === 0 ? "不納入" : freqText(fs.infection)) +
+    "／供膳" + (fs.food === 0 ? "不納入" : freqText(fs.food)) + "）";
+}
+function countsHtml(checkObj, expArr, infArr, personnelArr, freqSettings){
   var roster = personnelArr === null || personnelArr === undefined
     ? "人員名冊（舊備份無此欄，保留現有）"
     : "人員名冊 <b>" + personnelArr.length + "</b> 人";
   return "勾選 <b>" + countChecked(checkObj) + "</b> 格・暴露清冊 <b>" + expArr.length +
-    "</b> 筆・感管清冊 <b>" + infArr.length + "</b> 項・" + roster;
+    "</b> 筆・感管清冊 <b>" + infArr.length + "</b> 項・" + roster +
+    "・" + freqSummaryHtml(freqSettings);
 }
 function rosterCountCell(personnelArr){
   return personnelArr === null || personnelArr === undefined
@@ -2412,7 +2604,7 @@ function renderSyncStatus(){
   document.getElementById("sync-last").textContent = m.lastSyncAt
     ? fmtTime(m.lastSyncAt) + (m.lastDirection ? "（" + m.lastDirection + "）" : "") : "—";
   document.getElementById("backup-counts").innerHTML =
-    "目前資料：" + countsHtml(checks, exposures, infections, personnel);
+    "目前資料：" + countsHtml(checks, exposures, infections, personnel, frequencySettings);
   document.getElementById("sync-notice").innerHTML = settings
     ? "資料存本機＋<b>Supabase 雲端同步已設定</b>"
     : "資料預設存<b>本機瀏覽器</b>";
@@ -2431,7 +2623,7 @@ document.getElementById("btn-json-export").addEventListener("click", function(){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
   setMsg("json-msg", "ok", "<b>已匯出備份</b>：" + esc(filename) + "（" +
-    countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel) + "）。請妥善保存，換裝置時在本頁匯入。");
+    countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel, pkg.frequencySettings) + "）。請妥善保存，換裝置時在本頁匯入。");
 });
 document.getElementById("json-file").addEventListener("change", function(e){
   var file = e.target.files && e.target.files[0];
@@ -2472,7 +2664,9 @@ document.getElementById("json-file").addEventListener("change", function(e){
       "<tr><td>對照表勾選</td><td>" + countChecked(checks) + " 格</td><td>" + countChecked(v.pkg.checks) + " 格</td></tr>" +
       "<tr><td>特殊暴露清冊</td><td>" + exposures.length + " 筆</td><td>" + v.pkg.exposures.length + " 筆</td></tr>" +
       "<tr><td>感管加作清冊</td><td>" + infections.length + " 項</td><td>" + v.pkg.infections.length + " 項</td></tr>" +
-      "<tr><td>人員名冊</td><td>" + personnel.length + " 人</td><td>" + rosterCountCell(v.pkg.personnel) + "</td></tr></table>" +
+      "<tr><td>人員名冊</td><td>" + personnel.length + " 人</td><td>" + rosterCountCell(v.pkg.personnel) + "</td></tr>" +
+      "<tr><td>檢查頻率設定</td><td>" + freqSummaryHtml(frequencySettings) + "</td><td>" +
+      freqSummaryHtml(v.pkg.frequencySettings) + "</td></tr></table>" +
       (v.pkg.rosterIdBlanked
         ? "<div>備份中 " + v.pkg.rosterIdBlanked + " 筆員編為身分證格式，匯入時將清空該欄（本名冊不存身分證字號）。</div>" : "") +
       "<div>覆蓋後無法復原，建議先匯出目前資料備份再匯入。</div>" +
@@ -2493,7 +2687,7 @@ document.getElementById("import-preview").addEventListener("click", function(e){
     document.getElementById("json-file").value = "";
     applyPackage(pkg, "import");
     setMsg("json-msg", "ok", "<b>匯入完成</b>：" + esc(name) + "（" +
-      countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel) + "），已覆蓋本機資料。" +
+      countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel, pkg.frequencySettings) + "），已覆蓋本機資料。" +
       (loadSettings() ? "雲端尚未更新，如需同步請按「上傳至雲端」。" : ""));
   }
   if (e.target.id === "import-cancel"){
@@ -2762,7 +2956,7 @@ function doUpload(force){
           cloudCheckState = "ok";
           renderSyncStatus();
           setMsg("sync-msg", "ok", "<b>上傳成功</b>：雲端最後更新 " + esc(fmtTime(cloudAt)) +
-            "（" + countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel) + "）。其他裝置下載即可取得這份資料。");
+            "（" + countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel, pkg.frequencySettings) + "）。其他裝置下載即可取得這份資料。");
         });
     })
     .catch(function(err){
@@ -2823,7 +3017,7 @@ function doDownload(force){
       renderSyncStatus();
       setMsg("sync-msg", "ok", "<b>下載成功</b>：已套用雲端資料（雲端最後更新 " +
         esc(fmtTime(row.updated_at)) + "；" +
-        countsHtml(v.pkg.checks, v.pkg.exposures, v.pkg.infections, v.pkg.personnel) + "）。");
+        countsHtml(v.pkg.checks, v.pkg.exposures, v.pkg.infections, v.pkg.personnel, v.pkg.frequencySettings) + "）。");
     })
     .catch(function(err){
       cloudCheckState = "error";
