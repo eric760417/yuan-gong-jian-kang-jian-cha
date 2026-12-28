@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="theme-color" content="#14503c">
+<title>員工健康檢查職類對照表（公版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#edf0e9; --sheet:#fbfbf7; --sheet2:#f2f4ec;
+  --ink:#182720; --muted:#5a6a60; --faint:#8a978d;
+  --green:#14503c; --green-deep:#0d3a2b; --green-soft:#dce8dc;
+  --red:#b5341f; --red-soft:#f6e3dd; --amber:#8a5a12; --amber-soft:#f3e8cf;
+  --line:#c3cec0; --line-strong:#93a894;
+  --check-bg:#14503c;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0e1411; --sheet:#161f1a; --sheet2:#1b2620;
+    --ink:#e4ebe2; --muted:#a3b3a6; --faint:#75857a;
+    --green:#7fc7a5; --green-deep:#a8dcc2; --green-soft:#1e3329;
+    --red:#f08a72; --red-soft:#3a211b; --amber:#e0b96a; --amber-soft:#332a16;
+    --line:#2c3a31; --line-strong:#46584c;
+    --check-bg:#2e7d5b;
+  }
+}
+*{box-sizing:border-box;border-radius:0!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,sans-serif;font-size:15px;line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 64px}
+
+/* ---------- header ---------- */
+header{border-bottom:3px double var(--green-deep);padding:26px 0 18px;position:relative}
+.form-no{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(26px,5vw,40px);
+  line-height:1.25;margin:6px 0 4px;color:var(--green-deep);letter-spacing:.02em}
+.lede{color:var(--muted);max-width:46em;margin:0}
+.lede b{color:var(--ink)}
+.stamp{position:absolute;right:2px;top:30px;transform:rotate(6deg);
+  border:2px solid var(--red);color:var(--red);font-weight:900;letter-spacing:.3em;
+  padding:4px 8px 4px 12px;font-size:14px;opacity:.88;pointer-events:none}
+@media(max-width:560px){.stamp{top:64px;bottom:auto;font-size:12px}
+  .lede{padding-right:96px}}
+.notice{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.notice span{border:1px solid var(--line-strong);background:var(--sheet);padding:5px 10px;font-size:13px}
+.notice b{color:var(--red)}
+
+/* ---------- tabs ---------- */
+.tabs{position:sticky;top:0;z-index:30;background:var(--paper);
+  display:flex;gap:0;border-bottom:1px solid var(--line-strong);margin-top:18px;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:48px;background:none;border:none;border-right:1px solid var(--line);
+  padding:10px 14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.tabs button:last-child{border-right:none}
+.tabs button[aria-selected="true"]{background:var(--green);color:#fff;box-shadow:inset 0 -3px 0 var(--red)}
+@media(prefers-color-scheme:dark){.tabs button[aria-selected="true"]{color:#0e1411}}
+.tabs .cnt{font-family:"IBM Plex Mono",monospace;font-size:12px;opacity:.85}
+@media(max-width:640px){
+  .tabs{flex-wrap:wrap;overflow-x:visible}
+  .tabs button{flex:1 1 50%;border-bottom:1px solid var(--line);padding:10px 6px;font-size:14px}
+  .tabs button:nth-child(2n){border-right:none}
+}
+section[hidden]{display:none}
+h2{font-family:"Noto Serif TC",serif;font-size:22px;color:var(--green-deep);margin:28px 0 6px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:52em}
+
+/* ---------- principles ---------- */
+.principles{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--line-strong);background:var(--sheet)}
+.principles article{padding:14px 16px;border-bottom:1px solid var(--line)}
+.principles article:nth-child(odd){border-right:1px solid var(--line)}
+.principles article:nth-last-child(-n+2){border-bottom:none}
+.principles h3{margin:0 0 4px;font-size:15px;color:var(--green-deep)}
+.principles h3 .no{font-family:"IBM Plex Mono",monospace;color:var(--red);margin-right:8px}
+.principles p{margin:0;color:var(--muted);font-size:14px}
+.principles b{color:var(--ink)}
+@media(max-width:680px){.principles{grid-template-columns:1fr}
+  .principles article{border-right:none!important}
+  .principles article:nth-last-child(2){border-bottom:1px solid var(--line)}}
+
+.freq{display:flex;flex-wrap:wrap;border:1px solid var(--line-strong);border-top:none;background:var(--sheet2)}
+.freq div{flex:1 1 150px;padding:10px 14px;border-right:1px solid var(--line)}
+.freq div:last-child{border-right:none}
+.freq .k{font-size:12px;color:var(--muted)}
+.freq .v{font-weight:900;color:var(--green-deep)}
+.freq .v em{font-style:normal;color:var(--red)}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:20px 0 12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+select,input[type="text"],input[type="number"],input[type="date"],textarea{
+  background:var(--sheet);border:1px solid var(--line-strong);padding:9px 10px;min-height:44px}
+textarea{min-height:44px;resize:vertical}
+.btn{min-height:44px;padding:9px 16px;border:1px solid var(--green);background:var(--green);
+  color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.btn{color:#0e1411}}
+.btn.ghost{background:var(--sheet);color:var(--green-deep);border-color:var(--line-strong)}
+.btn.danger{background:var(--sheet);color:var(--red);border-color:var(--red)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:13px}
+.btn:active{transform:translateY(1px)}
+.saved{font-size:12px;color:var(--faint);font-family:"IBM Plex Mono",monospace;margin-left:auto}
+.suggest{border:1px solid var(--amber);background:var(--amber-soft);padding:12px 16px;margin:0 0 14px}
+.suggest b{color:var(--amber)}
+.suggest[hidden]{display:none}
+
+/* ---------- matrix ---------- */
+.cat-chips{display:none;gap:0;flex-wrap:wrap;border:1px solid var(--line-strong);margin-bottom:0}
+.cat-chips button{flex:1 1 25%;min-height:46px;background:var(--sheet);border:none;
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:700;color:var(--muted)}
+.cat-chips button[aria-pressed="true"]{background:var(--green);color:#fff}
+@media(prefers-color-scheme:dark){.cat-chips button[aria-pressed="true"]{color:#0e1411}}
+.matrix-box{border:1px solid var(--line-strong);background:var(--sheet)}
+table.matrix{width:100%;border-collapse:collapse}
+table.matrix th,table.matrix td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0}
+table.matrix th:last-child,table.matrix td:last-child{border-right:none}
+table.matrix thead th{background:var(--green-deep);color:#eef4ec;padding:10px 6px;font-size:15px;position:sticky;top:48px;z-index:5}
+@media(prefers-color-scheme:dark){table.matrix thead th{background:#1e3329;color:var(--ink)}}
+table.matrix thead th .n{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;opacity:.8}
+table.matrix thead th.hl{background:var(--red);color:#fff}
+table.matrix td.hl{background:var(--red-soft)}
+tr.sec-row td{background:var(--green-soft);padding:9px 14px;border-top:2px solid var(--green)}
+tr.sec-row .t{font-weight:900;color:var(--green-deep);font-size:15px}
+tr.sec-row .d{color:var(--muted);font-size:13px;margin-left:10px}
+td.item{padding:9px 14px!important;min-width:230px}
+td.item .nm{font-weight:500}
+td.item .nt{display:block;font-size:12.5px;color:var(--muted)}
+.badge{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.08em;
+  border:1px solid var(--red);color:var(--red);padding:0 5px;margin-left:8px;vertical-align:2px;transform:rotate(-2deg)}
+.badge.green{border-color:var(--green);color:var(--green-deep)}
+td.cell{text-align:center;width:11%}
+td.cell label{display:flex;align-items:center;justify-content:center;min-height:46px;cursor:pointer}
+input[type="checkbox"].sq{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;
+  border:2px solid var(--line-strong);background:var(--sheet);cursor:pointer;position:relative;flex:none}
+input[type="checkbox"].sq:checked{background:var(--check-bg);border-color:var(--check-bg)}
+input[type="checkbox"].sq:checked::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;
+  border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+input[type="checkbox"].sq:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mobile-list{display:none}
+@media(max-width:760px){
+  table.matrix{display:none}
+  .cat-chips{display:flex}
+  .mobile-list{display:block;border:1px solid var(--line-strong);border-top:none;background:var(--sheet)}
+  .m-sec{padding:10px 14px;background:var(--green-soft);border-top:2px solid var(--green);font-weight:900;color:var(--green-deep)}
+  .m-sec .d{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+  .m-row{display:flex;align-items:center;gap:12px;padding:6px 14px;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
+  .m-row .nm{flex:1}
+  .m-row .nt{display:block;font-size:12.5px;color:var(--muted)}
+  .m-count{padding:10px 14px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);background:var(--sheet2)}
+  .m-count b{color:var(--red);font-family:"IBM Plex Mono",monospace}
+}
+
+/* ---------- dept ---------- */
+.dept-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.dept-tools input[type="text"]{min-width:min(280px,100%)}
+.group-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.group-chips button{min-height:40px;padding:7px 14px;background:var(--sheet);
+  border:1px solid var(--line-strong);font-weight:700;color:var(--muted)}
+.group-chips button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+@media(prefers-color-scheme:dark){.group-chips button[aria-pressed="true"]{color:#0e1411}}
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:0;
+  border:1px solid var(--line-strong);background:var(--sheet)}
+.dept{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dept .g{font-size:11px;letter-spacing:.14em;color:var(--faint);font-weight:700}
+.dept h3{margin:2px 0 6px;font-size:17px;color:var(--green-deep)}
+.dept p{margin:0 0 4px;font-size:13.5px;color:var(--muted)}
+.dept p b{color:var(--ink)}
+.dept .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.empty{border:1px dashed var(--line-strong);background:var(--sheet);padding:28px 20px;text-align:center;color:var(--muted)}
+.empty b{color:var(--ink);display:block;font-size:16px;margin-bottom:4px}
+
+/* ---------- registers ---------- */
+form.reg{border:1px solid var(--line-strong);background:var(--sheet);padding:16px;margin-bottom:18px}
+form.reg h3{margin:0 0 12px;color:var(--green-deep);font-size:16px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.form-grid .wide{grid-column:span 2}
+@media(max-width:560px){.form-grid .wide{grid-column:span 1}}
+.templates{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.templates span{font-size:12px;font-weight:700;color:var(--muted)}
+.templates button{min-height:38px;padding:5px 12px;background:var(--sheet2);
+  border:1px solid var(--line-strong);font-size:13px;font-weight:700;color:var(--green-deep)}
+.form-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+table.reg{width:100%;border-collapse:collapse;border:1px solid var(--line-strong);background:var(--sheet)}
+table.reg th{background:var(--green-deep);color:#eef4ec;text-align:left;padding:9px 12px;font-size:13px}
+@media(prefers-color-scheme:dark){table.reg th{background:#1e3329;color:var(--ink)}}
+table.reg td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+table.reg select{min-height:40px;padding:5px 8px;max-width:100%}
+.pill{display:inline-block;font-size:12px;font-weight:900;padding:1px 8px;border:1px solid}
+.pill.wait{color:var(--red);border-color:var(--red);background:var(--red-soft)}
+.pill.ok{color:var(--green-deep);border-color:var(--green);background:var(--green-soft)}
+.pill.na{color:var(--muted);border-color:var(--line-strong)}
+.row-acts{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:760px){
+  table.reg,table.reg tbody,table.reg tr,table.reg td{display:block;width:100%}
+  table.reg thead{display:none}
+  table.reg tr{border-bottom:2px solid var(--line-strong);padding:8px 0}
+  table.reg td{border-bottom:none;padding:5px 14px}
+  table.reg td::before{content:attr(data-k);display:block;font-size:11px;font-weight:700;
+    letter-spacing:.1em;color:var(--faint)}
+  table.reg td:empty{display:none}
+}
+
+footer{margin-top:44px;border-top:3px double var(--green-deep);padding-top:16px;color:var(--muted);font-size:13px}
+footer a{color:var(--green-deep);font-weight:700}
+footer p{margin:0 0 8px;max-width:58em}
+.print-note{display:none}
+body.print-mode .tabs,body.print-mode .toolbar,body.print-mode .cat-chips,
+body.print-mode .notice,body.print-mode .stamp{display:none!important}
+body.print-mode .print-note{display:block;border:1px solid var(--amber);background:var(--amber-soft);padding:10px 14px;margin:16px 0}
+body.print-mode table.matrix{display:table!important}
+body.print-mode .mobile-list{display:none!important}
+@media print{
+  .tabs,.toolbar,.cat-chips,.notice,.stamp,.dept-tools,.group-chips,form.reg,.templates,.row-acts{display:none!important}
+  body{background:#fff}
+  table.matrix{display:table!important;font-size:11px}
+  .mobile-list{display:none!important}
+  table.matrix thead th{position:static}
+  section[hidden]{display:none!important}
+  #tab-matrix{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版</div>
+  <h1>員工健康檢查<br>職類對照表</h1>
+  <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋感染管制加作＋食安供膳</b>勾選對照，附科室單位建議、特殊作業暴露清冊與感管加作清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點、感染管制室確認後，才是院方規定。</p>
+  <div class="stamp">待確認</div>
+  <div class="notice">
+    <span>資料存<b>本機瀏覽器</b>，不跨裝置同步</span>
+    <span>建議定期<b>匯出 CSV 備份</b></span>
+    <span>法規查證：2026-12-28</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="主要分頁">
+  <button role="tab" aria-selected="true" data-tab="matrix">職類對照表</button>
+  <button role="tab" aria-selected="false" data-tab="dept">科室單位 <span class="cnt">52</span></button>
+  <button role="tab" aria-selected="false" data-tab="exposure">特殊暴露清冊 <span class="cnt" id="cnt-exp">0</span></button>
+  <button role="tab" aria-selected="false" data-tab="infection">感管加作清冊 <span class="cnt" id="cnt-inf">7</span></button>
+</nav>
+
+<!-- ============ 對照表 ============ -->
+<section id="tab-matrix">
+  <h2>判定原則（先看這四條，再勾選）</h2>
+  <div class="principles">
+    <article>
+      <h3><span class="no">01</span>護理不是特殊作業類別</h3>
+      <p>護理人員是否屬特別危害健康作業，<b>看單位實際暴露</b>，不看職稱。範例：手術室與病理科同屬<b>甲醛作業</b>；影像、核醫、放射腫瘤、心導管等單位屬<b>游離輻射</b>。故護理欄特殊加作預設全不勾，依單位暴露逐項勾。</p>
+    </article>
+    <article>
+      <h3><span class="no">02</span>病理與檢驗拆開看</h3>
+      <p>製造、處置或使用<b>重量比超過 1% 甲醛混合物</b>者，屬特別危害健康作業；僅採樣、運送福馬林檢體者是否屬之，應由<b>職業醫學科醫師</b>評估暴露情形。檢驗科<b>二甲苯、甲苯、苯乙烯</b>自民國 117 年（2028）1 月 1 日起新增為特別危害健康作業，本表先預留欄位。</p>
+    </article>
+    <article>
+      <h3><span class="no">03</span>工務不要全套亂加</h3>
+      <p>工務預設只勾<b>噪音聽力圖</b>（鍋爐房範例）。高溫、粉塵、鉛等項目，須有<b>作業環境監測結果或實際作業事實</b>才勾，並登錄於特殊暴露清冊佐證。</p>
+    </article>
+    <article>
+      <h3><span class="no">04</span>廚房是雙法規</h3>
+      <p>職業安全衛生<b>一般體格／健康檢查</b>與食品安全<b>供膳人員檢查</b>立法目的不同，應分別依各法規項目辦理。供膳項目含 A 型肝炎抗體、傷寒糞便檢查、手部皮膚病或外傷理學檢查；<b>胸部 X 光可共用，不必重拍</b>。</p>
+    </article>
+  </div>
+  <div class="freq" aria-label="檢查頻率">
+    <div><div class="k">65 歲以上</div><div class="v">每年 1 次</div></div>
+    <div><div class="k">40 歲以上未滿 65 歲</div><div class="v">每 3 年 1 次</div></div>
+    <div><div class="k">未滿 40 歲</div><div class="v">每 5 年 1 次</div></div>
+    <div><div class="k">特別危害健康作業</div><div class="v"><em>每年</em> 1 次特殊健檢</div></div>
+  </div>
+
+  <div class="print-note">列印版面已開啟：請用瀏覽器或裝置的列印功能輸出（建議橫向）。再按一次「列印版面」可返回編輯。</div>
+
+  <div class="toolbar">
+    <div class="field">
+      <label for="dept-select">選科室查建議（52 科室單位）</label>
+      <select id="dept-select"><option value="">— 不指定科室 —</option></select>
+    </div>
+    <button class="btn ghost" id="btn-csv-matrix" type="button">匯出對照表 CSV</button>
+    <button class="btn ghost" id="btn-print" type="button">列印版面</button>
+    <button class="btn danger" id="btn-reset" type="button">重置為建議預設</button>
+    <span class="saved" id="saved-matrix"></span>
+  </div>
+  <div class="suggest" id="suggest" hidden></div>
+
+  <div class="cat-chips" id="cat-chips" role="group" aria-label="選擇職類"></div>
+  <div class="matrix-box">
+    <table class="matrix" id="matrix-table" aria-label="員工健康檢查職類對照表"></table>
+    <div class="mobile-list" id="mobile-list"></div>
+  </div>
+  <p class="sub" style="margin-top:14px">勾選即存本機瀏覽器。法定一般項目依勞工健康保護規則附表（一般體格及健康檢查項目）；特殊加作依特別危害健康作業類別；感管加作參照疾病管制署 114 年 7 月 24 日醫療照護人員疫苗接種建議，至少含 B 型肝炎、流感、MMR，仍待感染管制室確認。</p>
+</section>
+
+<!-- ============ 科室 ============ -->
+<section id="tab-dept" hidden>
+  <h2>科室單位（52）</h2>
+  <p class="sub">科室清單參照衛生福利部基隆醫院官網科室單位頁（頁尾附連結供核對）。每科標示建議職類與暴露範例；「查對照建議」會標示對照表對應職類欄，「帶入暴露清冊」可預填盤點表單。其他醫院使用者請依貴院科室與實際暴露調整。</p>
+  <div class="dept-tools">
+    <div class="field">
+      <label for="dept-search">搜尋科室</label>
+      <input type="text" id="dept-search" placeholder="例：放射、病理、機電…">
+    </div>
+    <span class="saved" id="dept-count"></span>
+  </div>
+  <div class="group-chips" id="group-chips" role="group" aria-label="科室分類篩選"></div>
+  <div class="dept-grid" id="dept-grid"></div>
+  <div class="empty" id="dept-empty" hidden><b>查無符合的科室</b>換個關鍵字，或清除分類篩選再試。</div>
+</section>
+
+<!-- ============ 暴露清冊 ============ -->
+<section id="tab-exposure" hidden>
+  <h2>特殊作業暴露清冊</h2>
+  <p class="sub">由職業安全衛生室盤點放射、化學品、噪音、高溫、粉塵等<b>實際暴露</b>後登錄。清冊起始空白；有監測值或作業事實才勾特殊加作，沒有事實的項目標「不適用」，不要全套亂加。</p>
+
+  <form class="reg" id="exp-form">
+    <h3 id="exp-form-title">新增暴露盤點</h3>
+    <div class="templates" id="exp-templates"><span>快速範本</span></div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="exp-unit">單位（52 科室＋其他）</label>
+        <select id="exp-unit" required></select>
+      </div>
+      <div class="field" id="exp-unit-custom-wrap" hidden>
+        <label for="exp-unit-custom">自填單位名稱</label>
+        <input type="text" id="exp-unit-custom" placeholder="單位名稱">
+      </div>
+      <div class="field">
+        <label for="exp-cat">職類</label>
+        <select id="exp-cat"></select>
+      </div>
+      <div class="field">
+        <label for="exp-type">暴露種類</label>
+        <select id="exp-type"></select>
+      </div>
+      <div class="field">
+        <label for="exp-level">強度／監測值</label>
+        <input type="text" id="exp-level" placeholder="例：噪音 87 dBA、甲醛 0.4 ppm">
+      </div>
+      <div class="field">
+        <label for="exp-people">暴露人數</label>
+        <input type="number" id="exp-people" min="0" step="1" placeholder="人">
+      </div>
+      <div class="field">
+        <label for="exp-status">確認狀態</label>
+        <select id="exp-status">
+          <option>待盤點</option><option>已確認</option><option>不適用</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="exp-date">盤點日期</label>
+        <input type="date" id="exp-date">
+      </div>
+      <div class="field">
+        <label for="exp-owner">負責人</label>
+        <input type="text" id="exp-owner" placeholder="職安室承辦人">
+      </div>
+      <div class="field wide">
+        <label for="exp-note">備註（作業事實、監測報告編號、醫師評估…）</label>
+        <textarea id="exp-note" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="form-acts">
+      <button class="btn" type="submit" id="exp-submit">新增至清冊</button>
+      <button class="btn ghost" type="button" id="exp-cancel" hidden>取消編輯</button>
+      <span class="saved" id="saved-exp"></span>
+    </div>
+  </form>
+
+  <div class="toolbar" style="margin-top:0">
+    <div class="field">
+      <label for="exp-filter">狀態篩選</label>
+      <select id="exp-filter">
+        <option value="">全部狀態</option><option>待盤點</option><option>已確認</option><option>不適用</option>
+      </select>
+    </div>
+    <button class="btn ghost" id="btn-csv-exp" type="button">匯出清冊 CSV</button>
+    <span class="saved" id="exp-count"></span>
+  </div>
+  <div id="exp-list"></div>
+</section>
+
+<!-- ============ 感管清冊 ============ -->
+<section id="tab-infection" hidden>
+  <h2>感染管制加作清冊</h2>
+  <p class="sub">由感染管制室確認醫療照護人員的免疫及疫苗管理需求。參照疾病管制署 114 年 7 月 24 日建議，至少含 B 型肝炎、流感、MMR；下表 7 項全標「待感管室確認」，需求等級與確認狀態可直接調整。</p>
+  <div class="toolbar" style="margin-top:0">
+    <button class="btn ghost" id="btn-csv-inf" type="button">匯出清冊 CSV</button>
+    <span class="saved" id="saved-inf"></span>
+  </div>
+  <div id="inf-list"></div>
+
+  <form class="reg" id="inf-form" style="margin-top:18px">
+    <h3>新增感管加作項目</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label for="inf-name">項目名稱</label>
+        <input type="text" id="inf-name" required placeholder="例：百日咳疫苗追加">
+      </div>
+      <div class="field">
+        <label for="inf-target">適用對象</label>
+        <input type="text" id="inf-target" placeholder="例：醫療照護人員全體">
+      </div>
+      <div class="field">
+        <label for="inf-level">需求等級</label>
+        <select id="inf-level"><option>必要</option><option selected>建議</option><option>評估中</option></select>
+      </div>
+      <div class="field wide">
+        <label for="inf-note">備註</label>
+        <input type="text" id="inf-note" placeholder="依據、時程、紀錄方式…">
+      </div>
+    </div>
+    <div class="form-acts">
+      <button class="btn" type="submit">新增項目</button>
+    </div>
+  </form>
+</section>
+
+<footer>
+  <p><b>公版使用說明：</b>本頁為靜態公版，勾選與清冊進度只存放在使用者自己的瀏覽器（localStorage），不跨裝置同步、無帳號、無個人資料上傳；清除瀏覽器資料將一併刪除，請定期匯出 CSV 備份。</p>
+  <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），感管加作須經感染管制室確認，廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
+  <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
+  <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
+</footer>
+</div>
+<script>
+"use strict";
+/* ================= 資料 ================= */
+var CATS = [
+  {key:"admin", name:"行政"},
+  {key:"nursing", name:"護理"},
+  {key:"radiology", name:"放射"},
+  {key:"pathology", name:"病理"},
+  {key:"lab", name:"檢驗"},
+  {key:"engineering", name:"工務"},
+  {key:"kitchen", name:"廚房"}
+];
+var ALL = CATS.map(function(c){return c.key});
+var MED = ["nursing","radiology","pathology","lab"];
+
+var SECTIONS = [
+  {id:"general", title:"法定一般項目（16 項）",
+   desc:"勞工健康保護規則附表・一般體格及健康檢查；全職類適用",
+   items:[
+    {id:"g01", name:"作業經歷、既往病史、生活習慣、自覺症狀", def:ALL},
+    {id:"g02", name:"身高、體重、腰圍", def:ALL},
+    {id:"g03", name:"視力、辨色力", def:ALL},
+    {id:"g04", name:"聽力", note:"一般聽力檢查；噪音作業另作聽力圖（見特殊加作）", def:ALL},
+    {id:"g05", name:"血壓", def:ALL},
+    {id:"g06", name:"理學檢查", def:ALL},
+    {id:"g07", name:"胸部 X 光（大片）", note:"與感管／供膳胸部 X 光可共用，不必重拍", def:ALL},
+    {id:"g08", name:"尿蛋白", def:ALL},
+    {id:"g09", name:"尿潛血", def:ALL},
+    {id:"g10", name:"血色素", def:ALL},
+    {id:"g11", name:"白血球數", def:ALL},
+    {id:"g12", name:"血糖", def:ALL},
+    {id:"g13", name:"肝功能 ALT", def:ALL},
+    {id:"g14", name:"腎功能肌酸酐", def:ALL},
+    {id:"g15", name:"膽固醇、三酸甘油酯、HDL", def:ALL},
+    {id:"g16", name:"LDL", note:"在職健康檢查加作", def:ALL}
+   ]},
+  {id:"special", title:"特殊加作（特別危害健康作業，12 項）",
+   desc:"依單位實際暴露勾選，每年 1 次；護理預設全不勾、依單位暴露判定",
+   items:[
+    {id:"s01", name:"甲醛作業", note:"製造、處置或使用 >1% 甲醛混合物者；手術室、病理科為範例", def:["pathology"]},
+    {id:"s02", name:"游離輻射", note:"影像、核醫、放射腫瘤、心導管等單位為範例", def:["radiology"]},
+    {id:"s03", name:"噪音聽力圖", note:"工務鍋爐房範例；憑噪音監測或作業事實勾選", def:["engineering"]},
+    {id:"s04", name:"高溫作業", note:"須有監測或作業事實才勾", def:[]},
+    {id:"s05", name:"粉塵作業", note:"須有監測或作業事實才勾", def:[]},
+    {id:"s06", name:"鉛作業", note:"須有監測或作業事實才勾", def:[]},
+    {id:"s07", name:"有機溶劑作業", note:"依實際使用溶劑種類與暴露評估", def:[]},
+    {id:"s08", name:"特定化學物質作業", note:"依危害性化學品清單與暴露評估", def:[]},
+    {id:"s09", name:"異常氣壓作業", note:"如高壓氧艙相關作業，依事實判定", def:[]},
+    {id:"s10", name:"二甲苯作業", badge:"117 年預留", note:"民國 117 年（2028）1 月 1 日起新增；檢驗科先預留欄位", def:[]},
+    {id:"s11", name:"甲苯作業", badge:"117 年預留", note:"民國 117 年（2028）1 月 1 日起新增；檢驗科先預留欄位", def:[]},
+    {id:"s12", name:"苯乙烯作業", badge:"117 年預留", note:"民國 117 年（2028）1 月 1 日起新增；檢驗科先預留欄位", def:[]}
+   ]},
+  {id:"infection", title:"感染管制加作（7 項）",
+   desc:"疾管署 114/7/24 建議，至少 B 肝、流感、MMR；全項待感管室確認",
+   items:[
+    {id:"i01", name:"B 型肝炎（抗原／抗體，必要時疫苗）", badge:"待感管確認", def:MED},
+    {id:"i02", name:"流感疫苗", badge:"待感管確認", def:MED},
+    {id:"i03", name:"MMR（麻疹、腮腺炎、德國麻疹）", badge:"待感管確認", def:MED},
+    {id:"i04", name:"水痘（抗體／疫苗）", badge:"待感管確認", def:MED},
+    {id:"i05", name:"Tdap（破傷風、白喉、百日咳）", badge:"待感管確認", def:MED},
+    {id:"i06", name:"新冠疫苗", badge:"待感管確認", note:"依疾管署當年度建議辦理", def:MED},
+    {id:"i07", name:"胸部 X 光（員工保健）", badge:"待感管確認", note:"與法定一般胸部 X 光可共用，不必重拍", def:MED}
+   ]},
+  {id:"food", title:"食安供膳檢查（4 項）",
+   desc:"食品安全法規，與職安一般檢查分別辦理；預設僅廚房",
+   items:[
+    {id:"f01", name:"A 型肝炎抗體", def:["kitchen"]},
+    {id:"f02", name:"傷寒糞便檢查", def:["kitchen"]},
+    {id:"f03", name:"手部皮膚病或外傷理學檢查", def:["kitchen"]},
+    {id:"f04", name:"胸部 X 光（可共用）", note:"與法定一般胸部 X 光共用，不必重拍", def:["kitchen"]}
+   ]}
+];
+
+/* 科室 52：[分類, [科室...]] */
+var DEPT_GROUPS = [
+  ["內科", ["胸腔內科","心臟科","神經科","肝膽腸胃科","內分泌新陳代謝科","風濕免疫科","腎臟科"]],
+  ["外科", ["一般外科（大腸直腸外科）","骨科","泌尿科","心臟血管外科暨胸腔外科","神經外科","整形外科"]],
+  ["其他專科", ["婦產科","兒科","中醫科","復健科","精神科","眼科","耳鼻喉科","牙科","皮膚科","家庭醫學科","急診醫學科","麻醉科","放射診斷科","解剖病理科","臨床毒物科","神經醫學中心","血液透析中心","健康管理中心","附設護理之家","兒童發展聯合評估中心","南港綜合長照機構"]],
+  ["醫事", ["護理科","藥劑科","醫事檢驗科","營養科","感染管制室"]],
+  ["行政", ["管理中心","醫務行政室","社會工作室","人事室","總務室","職業安全衛生室","教研中心","主計室","政風室","資訊室","醫學倫理專區","長期照顧","機電室"]]
+];
+/* 例外建議：科室 -> [職類key或"", 建議職類文字, 暴露範例] */
+var DEPT_EX = {
+  "放射診斷科":["radiology","放射","游離輻射範例：影像檢查輻射暴露，勾特殊加作「游離輻射」並登錄清冊。"],
+  "解剖病理科":["pathology","病理","甲醛作業範例：處置 >1% 甲醛混合物屬特別危害健康作業，勾「甲醛作業」。"],
+  "醫事檢驗科":["lab","檢驗","二甲苯、甲苯、苯乙烯自 117 年（2028）1/1 起新增為特別危害健康作業，先預留欄位；僅採樣運送福馬林檢體者由職業醫學科醫師評估。"],
+  "機電室":["engineering","工務","噪音聽力圖範例（鍋爐房）；高溫、粉塵、鉛須監測或作業事實才勾。"],
+  "營養科":["kitchen","廚房（供膳）","雙法規：職安一般檢查＋食安供膳檢查（A 肝抗體、傷寒糞便、手部檢查）分別辦理，胸部 X 光共用。"],
+  "護理科":["nursing","護理","護理不是特殊作業類別，依所屬單位暴露判定（手術室甲醛、影像／核醫／放腫／心導管游離輻射為範例）。"],
+  "感染管制室":["nursing","護理／感管確認","感管加作清冊由感染管制室確認：B 肝、流感、MMR 至少三項，餘待確認。"],
+  "職業安全衛生室":["admin","行政／職安盤點","特殊暴露清冊由職業安全衛生室盤點實際暴露，作為特殊加作勾選依據。"],
+  "藥劑科":["","醫療職類（感管加作）","依藥品調配實際暴露評估特殊加作；感管加作比照醫療職類待感管室確認。"],
+  "麻醉科":["nursing","護理（依單位）","手術室單位屬甲醛作業範例，依實際暴露勾特殊加作。"],
+  "心臟科":["nursing","護理（依單位）","心導管單位屬游離輻射範例，依實際暴露勾特殊加作。"]
+};
+function deptSuggest(group, name){
+  if (DEPT_EX[name]) return DEPT_EX[name];
+  if (group === "行政") return ["admin","行政","法定一般項目為主；感管加作預設不勾，待感管室確認。"];
+  return ["nursing","護理（依單位）","臨床單位：法定一般＋感管加作；特殊加作依單位實際暴露判定。"];
+}
+var DEPTS = [];
+DEPT_GROUPS.forEach(function(g){
+  g[1].forEach(function(name){
+    var s = deptSuggest(g[0], name);
+    DEPTS.push({group:g[0], name:name, cat:s[0], catLabel:s[1], note:s[2]});
+  });
+});
+
+var EXP_TYPES = ["甲醛","游離輻射","噪音","高溫","粉塵","鉛","有機溶劑","特定化學物質","異常氣壓","二甲苯（117 年起）","甲苯（117 年起）","苯乙烯（117 年起）","其他"];
+var EXP_TEMPLATES = [
+  {label:"甲醛・手術室／病理科", type:"甲醛", cat:"pathology", note:"製造、處置或使用 >1% 甲醛混合物屬特別危害健康作業；僅採樣運送檢體由職業醫學科醫師評估。"},
+  {label:"游離輻射・影像／核醫／放腫／心導管", type:"游離輻射", cat:"radiology", note:"輻射工作人員劑量紀錄與年度特殊健檢。"},
+  {label:"噪音・鍋爐房／機電", type:"噪音", cat:"engineering", note:"憑噪音監測值判定，勾噪音聽力圖。"},
+  {label:"高溫", type:"高溫", cat:"engineering", note:"須有監測或作業事實才勾。"},
+  {label:"粉塵", type:"粉塵", cat:"engineering", note:"須有監測或作業事實才勾。"},
+  {label:"鉛", type:"鉛", cat:"engineering", note:"須有監測或作業事實才勾。"},
+  {label:"二甲苯／甲苯／苯乙烯・檢驗（117 預留）", type:"二甲苯（117 年起）", cat:"lab", note:"民國 117 年（2028）1/1 起新增為特別危害健康作業，先預留盤點。"}
+];
+
+var INF_SEED = [
+  {name:"B 型肝炎（抗原／抗體，必要時疫苗）", target:"醫療照護人員", level:"必要", note:"疾管署 114/7/24 建議至少含此項"},
+  {name:"流感疫苗", target:"醫療照護人員", level:"必要", note:"疾管署 114/7/24 建議至少含此項；每年接種"},
+  {name:"MMR（麻疹、腮腺炎、德國麻疹）", target:"醫療照護人員", level:"必要", note:"疾管署 114/7/24 建議至少含此項"},
+  {name:"水痘（抗體／疫苗）", target:"醫療照護人員", level:"建議", note:"免疫紀錄管理"},
+  {name:"Tdap（破傷風、白喉、百日咳）", target:"醫療照護人員", level:"建議", note:"免疫紀錄管理"},
+  {name:"新冠疫苗", target:"醫療照護人員", level:"建議", note:"依疾管署當年度建議辦理"},
+  {name:"胸部 X 光（員工保健）", target:"醫療照護人員", level:"建議", note:"與法定一般胸部 X 光可共用，不必重拍"}
+];
+
+/* ================= 儲存 ================= */
+var LS = {checks:"eh-matrix-checks-v1", exp:"eh-exposure-v1", inf:"eh-infection-v1"};
+function load(key, fallback){
+  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(key, val, elId){
+  try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  if (elId){
+    var el = document.getElementById(elId);
+    if (el){
+      var d = new Date();
+      el.textContent = "已存本機 " + ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2) + ":" + ("0"+d.getSeconds()).slice(-2);
+    }
+  }
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function downloadCSV(filename, rows){
+  var csv = rows.map(function(r){
+    return r.map(function(c){
+      var s = String(c == null ? "" : c);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+    }).join(",");
+  }).join("\r\n");
+  var blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+
+/* ================= 對照表狀態 ================= */
+function defaultChecks(){
+  var out = {};
+  SECTIONS.forEach(function(sec){
+    sec.items.forEach(function(it){
+      out[it.id] = {};
+      CATS.forEach(function(c){ out[it.id][c.key] = it.def.indexOf(c.key) >= 0; });
+    });
+  });
+  return out;
+}
+var checks = defaultChecks();
+(function mergeStored(){
+  var stored = load(LS.checks, null);
+  if (!stored) return;
+  Object.keys(checks).forEach(function(id){
+    if (stored[id]) CATS.forEach(function(c){
+      if (typeof stored[id][c.key] === "boolean") checks[id][c.key] = stored[id][c.key];
+    });
+  });
+})();
+var mobileCat = "nursing";
+var highlightCat = "";
+
+function catCount(key){
+  var n = 0;
+  SECTIONS.forEach(function(sec){ sec.items.forEach(function(it){ if (checks[it.id][key]) n++; }); });
+  return n;
+}
+function totalItems(){
+  return SECTIONS.reduce(function(n,s){ return n + s.items.length; }, 0);
+}
+
+function renderMatrix(){
+  var t = document.getElementById("matrix-table");
+  var html = "<thead><tr><th style='text-align:left;padding-left:14px'>檢查項目</th>";
+  CATS.forEach(function(c){
+    html += "<th data-cat='" + c.key + "'" + (highlightCat===c.key ? " class='hl'" : "") + ">" +
+      c.name + "<span class='n'>" + catCount(c.key) + " / " + totalItems() + " 項</span></th>";
+  });
+  html += "</tr></thead><tbody>";
+  SECTIONS.forEach(function(sec){
+    html += "<tr class='sec-row'><td colspan='8'><span class='t'>" + esc(sec.title) +
+      "</span><span class='d'>" + esc(sec.desc) + "</span></td></tr>";
+    sec.items.forEach(function(it){
+      html += "<tr><td class='item'><span class='nm'>" + esc(it.name) + "</span>" +
+        (it.badge ? "<span class='badge'>" + esc(it.badge) + "</span>" : "") +
+        (it.note ? "<span class='nt'>" + esc(it.note) + "</span>" : "") + "</td>";
+      CATS.forEach(function(c){
+        html += "<td class='cell" + (highlightCat===c.key ? " hl" : "") + "'><label aria-label='" +
+          esc(c.name + "：" + it.name) + "'><input type='checkbox' class='sq' data-item='" + it.id +
+          "' data-cat='" + c.key + "'" + (checks[it.id][c.key] ? " checked" : "") + "></label></td>";
+      });
+      html += "</tr>";
+    });
+  });
+  html += "</tbody>";
+  t.innerHTML = html;
+  renderMobile();
+  renderCatChips();
+}
+function renderCatChips(){
+  var box = document.getElementById("cat-chips");
+  box.innerHTML = CATS.map(function(c){
+    return "<button type='button' data-cat='" + c.key + "' aria-pressed='" + (mobileCat===c.key) + "'>" +
+      c.name + " " + catCount(c.key) + "</button>";
+  }).join("");
+}
+function renderMobile(){
+  var box = document.getElementById("mobile-list");
+  var cat = CATS.filter(function(c){ return c.key===mobileCat; })[0];
+  var html = "<div class='m-count'>" + esc(cat.name) + "職類已勾 <b>" + catCount(mobileCat) +
+    "</b> / " + totalItems() + " 項（點選項目勾選／取消）</div>";
+  SECTIONS.forEach(function(sec){
+    html += "<div class='m-sec'>" + esc(sec.title) + "<span class='d'>" + esc(sec.desc) + "</span></div>";
+    sec.items.forEach(function(it){
+      html += "<label class='m-row'><span class='nm'>" + esc(it.name) +
+        (it.badge ? "<span class='badge'>" + esc(it.badge) + "</span>" : "") +
+        (it.note ? "<span class='nt'>" + esc(it.note) + "</span>" : "") +
+        "</span><input type='checkbox' class='sq' aria-label='" + esc(cat.name + "：" + it.name) +
+        "' data-item='" + it.id + "' data-cat='" + mobileCat + "'" +
+        (checks[it.id][mobileCat] ? " checked" : "") + "></label>";
+    });
+  });
+  box.innerHTML = html;
+}
+document.getElementById("matrix-table").addEventListener("change", onCheck);
+document.getElementById("mobile-list").addEventListener("change", onCheck);
+function onCheck(e){
+  var el = e.target;
+  if (!el.matches("input[type=checkbox][data-item]")) return;
+  checks[el.dataset.item][el.dataset.cat] = el.checked;
+  save(LS.checks, checks, "saved-matrix");
+  renderMatrix();
+}
+document.getElementById("cat-chips").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  mobileCat = b.dataset.cat;
+  renderCatChips(); renderMobile();
+});
+
+/* 科室下拉（對照表） */
+(function fillDeptSelect(){
+  var sel = document.getElementById("dept-select");
+  DEPT_GROUPS.forEach(function(g){
+    var og = document.createElement("optgroup");
+    og.label = g[0] + "（" + g[1].length + "）";
+    g[1].forEach(function(name){
+      var o = document.createElement("option");
+      o.value = name; o.textContent = name;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+})();
+function showDeptSuggest(name){
+  var box = document.getElementById("suggest");
+  var d = DEPTS.filter(function(x){ return x.name===name; })[0];
+  if (!d){ box.hidden = true; highlightCat = ""; renderMatrix(); return; }
+  highlightCat = d.cat;
+  if (d.cat) mobileCat = d.cat;
+  box.hidden = false;
+  box.innerHTML = "<b>" + esc(d.name) + "</b>（" + esc(d.group) + "）建議職類：<b>" + esc(d.catLabel) +
+    "</b>。暴露範例：" + esc(d.note) +
+    (d.cat ? " 對照表已標示「" + esc(CATS.filter(function(c){return c.key===d.cat;})[0].name) + "」欄。" : "");
+  renderMatrix();
+}
+document.getElementById("dept-select").addEventListener("change", function(e){
+  showDeptSuggest(e.target.value);
+});
+
+/* 重置（兩段確認，不用 confirm） */
+var resetArmed = false, resetTimer = null;
+document.getElementById("btn-reset").addEventListener("click", function(){
+  var btn = this;
+  if (!resetArmed){
+    resetArmed = true;
+    btn.textContent = "確定重置？再按一次";
+    resetTimer = setTimeout(function(){ resetArmed=false; btn.textContent="重置為建議預設"; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed = false;
+  btn.textContent = "重置為建議預設";
+  checks = defaultChecks();
+  save(LS.checks, checks, "saved-matrix");
+  renderMatrix();
+});
+document.getElementById("btn-print").addEventListener("click", function(){
+  document.body.classList.toggle("print-mode");
+});
+document.getElementById("btn-csv-matrix").addEventListener("click", function(){
+  var rows = [["類別","檢查項目","備註"].concat(CATS.map(function(c){return c.name;}))];
+  SECTIONS.forEach(function(sec){
+    sec.items.forEach(function(it){
+      rows.push([sec.title, it.name, it.note || ""].concat(
+        CATS.map(function(c){ return checks[it.id][c.key] ? "✓" : ""; })));
+    });
+  });
+  rows.push(["合計已勾","",""].concat(CATS.map(function(c){ return catCount(c.key) + " / " + totalItems(); })));
+  downloadCSV("員工健康檢查職類對照表.csv", rows);
+});
+</script>
+<script>
+"use strict";
+/* ================= 分頁 ================= */
+function switchTab(name){
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false");
+  });
+  ["matrix","dept","exposure","infection"].forEach(function(n){
+    document.getElementById("tab-" + n).hidden = n !== name;
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelector(".tabs").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-tab]");
+  if (b) switchTab(b.dataset.tab);
+});
+
+/* ================= 科室頁 ================= */
+var deptGroup = "";
+(function renderGroupChips(){
+  var box = document.getElementById("group-chips");
+  var groups = ["全部"].concat(DEPT_GROUPS.map(function(g){ return g[0] + " " + g[1].length; }));
+  box.innerHTML = groups.map(function(g, i){
+    var val = i === 0 ? "" : DEPT_GROUPS[i-1][0];
+    return "<button type='button' data-group='" + esc(val) + "' aria-pressed='" + (deptGroup===val) + "'>" + esc(g) + "</button>";
+  }).join("");
+})();
+document.getElementById("group-chips").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-group]");
+  if (!b) return;
+  deptGroup = b.dataset.group;
+  document.querySelectorAll("#group-chips button").forEach(function(x){
+    x.setAttribute("aria-pressed", x.dataset.group === deptGroup ? "true" : "false");
+  });
+  renderDepts();
+});
+document.getElementById("dept-search").addEventListener("input", renderDepts);
+function renderDepts(){
+  var q = document.getElementById("dept-search").value.trim();
+  var list = DEPTS.filter(function(d){
+    return (!deptGroup || d.group === deptGroup) &&
+      (!q || d.name.indexOf(q) >= 0 || d.catLabel.indexOf(q) >= 0 || d.note.indexOf(q) >= 0);
+  });
+  document.getElementById("dept-count").textContent = "顯示 " + list.length + " / 52 科室";
+  document.getElementById("dept-empty").hidden = list.length > 0;
+  document.getElementById("dept-grid").innerHTML = list.map(function(d){
+    return "<article class='dept'><div class='g'>" + esc(d.group) + "</div><h3>" + esc(d.name) + "</h3>" +
+      "<p>建議職類：<b>" + esc(d.catLabel) + "</b></p><p>" + esc(d.note) + "</p>" +
+      "<div class='acts'>" +
+      "<button type='button' class='btn small ghost' data-act='suggest' data-name='" + esc(d.name) + "'>查對照建議</button>" +
+      "<button type='button' class='btn small ghost' data-act='bring' data-name='" + esc(d.name) + "'>帶入暴露清冊</button>" +
+      "</div></article>";
+  }).join("");
+}
+document.getElementById("dept-grid").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-act]");
+  if (!b) return;
+  var d = DEPTS.filter(function(x){ return x.name === b.dataset.name; })[0];
+  if (!d) return;
+  if (b.dataset.act === "suggest"){
+    document.getElementById("dept-select").value = d.name;
+    switchTab("matrix");
+    showDeptSuggest(d.name);
+  } else {
+    prefillExposure(d);
+    switchTab("exposure");
+  }
+});
+
+/* ================= 暴露清冊 ================= */
+var exposures = load(LS.exp, []);
+var editingExpId = null;
+(function fillExpForm(){
+  var unit = document.getElementById("exp-unit");
+  DEPT_GROUPS.forEach(function(g){
+    var og = document.createElement("optgroup");
+    og.label = g[0] + "（" + g[1].length + "）";
+    g[1].forEach(function(name){
+      var o = document.createElement("option");
+      o.value = name; o.textContent = name;
+      og.appendChild(o);
+    });
+    unit.appendChild(og);
+  });
+  var other = document.createElement("option");
+  other.value = "__other__"; other.textContent = "其他（自填）";
+  unit.appendChild(other);
+
+  document.getElementById("exp-cat").innerHTML =
+    CATS.map(function(c){ return "<option value='" + c.name + "'>" + c.name + "</option>"; }).join("") +
+    "<option value='其他'>其他</option>";
+  document.getElementById("exp-type").innerHTML =
+    EXP_TYPES.map(function(t){ return "<option>" + esc(t) + "</option>"; }).join("");
+
+  var tpl = document.getElementById("exp-templates");
+  EXP_TEMPLATES.forEach(function(t, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = t.label; b.dataset.tpl = i;
+    tpl.appendChild(b);
+  });
+})();
+document.getElementById("exp-unit").addEventListener("change", function(e){
+  document.getElementById("exp-unit-custom-wrap").hidden = e.target.value !== "__other__";
+});
+document.getElementById("exp-templates").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-tpl]");
+  if (!b) return;
+  var t = EXP_TEMPLATES[Number(b.dataset.tpl)];
+  document.getElementById("exp-type").value = t.type;
+  var cat = CATS.filter(function(c){ return c.key === t.cat; })[0];
+  if (cat) document.getElementById("exp-cat").value = cat.name;
+  var note = document.getElementById("exp-note");
+  if (!note.value) note.value = t.note;
+  document.getElementById("exp-level").focus();
+});
+function prefillExposure(d){
+  cancelExpEdit();
+  document.getElementById("exp-unit").value = d.name;
+  document.getElementById("exp-unit-custom-wrap").hidden = true;
+  if (d.cat){
+    var cat = CATS.filter(function(c){ return c.key === d.cat; })[0];
+    if (cat) document.getElementById("exp-cat").value = cat.name;
+  }
+  var note = document.getElementById("exp-note");
+  note.value = d.note;
+  if (d.name === "放射診斷科") document.getElementById("exp-type").value = "游離輻射";
+  if (d.name === "解剖病理科") document.getElementById("exp-type").value = "甲醛";
+  if (d.name === "機電室") document.getElementById("exp-type").value = "噪音";
+  if (d.name === "醫事檢驗科") document.getElementById("exp-type").value = "二甲苯（117 年起）";
+}
+function statusPill(s){
+  var cls = s === "已確認" ? "ok" : (s === "不適用" ? "na" : "wait");
+  return "<span class='pill " + cls + "'>" + esc(s) + "</span>";
+}
+function renderExposures(){
+  document.getElementById("cnt-exp").textContent = exposures.length;
+  var f = document.getElementById("exp-filter").value;
+  var list = exposures.filter(function(x){ return !f || x.status === f; });
+  document.getElementById("exp-count").textContent =
+    "共 " + exposures.length + " 筆" + (f ? "，篩選後 " + list.length + " 筆" : "") +
+    "；待盤點 " + exposures.filter(function(x){return x.status==="待盤點";}).length + " 筆";
+  var box = document.getElementById("exp-list");
+  if (!list.length){
+    box.innerHTML = "<div class='empty'><b>" +
+      (exposures.length ? "此狀態尚無紀錄" : "清冊空白，尚待職安室盤點") +
+      "</b>" + (exposures.length ? "切換狀態篩選查看其他紀錄。" :
+      "用上方表單或快速範本新增第一筆實際暴露；也可從科室頁一鍵帶入。") + "</div>";
+    return;
+  }
+  box.innerHTML = "<table class='reg'><thead><tr>" +
+    "<th>單位</th><th>職類</th><th>暴露種類</th><th>強度／監測值</th><th>人數</th>" +
+    "<th>狀態</th><th>盤點日期</th><th>負責人</th><th>備註</th><th>操作</th></tr></thead><tbody>" +
+    list.map(function(x){
+      return "<tr>" +
+        "<td data-k='單位'><b>" + esc(x.unit) + "</b></td>" +
+        "<td data-k='職類'>" + esc(x.cat) + "</td>" +
+        "<td data-k='暴露種類'>" + esc(x.type) + "</td>" +
+        "<td data-k='強度／監測值'>" + esc(x.level || "—") + "</td>" +
+        "<td data-k='人數'>" + esc(x.people === "" || x.people == null ? "—" : x.people) + "</td>" +
+        "<td data-k='狀態'>" + statusPill(x.status) + "</td>" +
+        "<td data-k='盤點日期'>" + esc(x.date || "—") + "</td>" +
+        "<td data-k='負責人'>" + esc(x.owner || "—") + "</td>" +
+        "<td data-k='備註'>" + esc(x.note || "—") + "</td>" +
+        "<td data-k='操作'><div class='row-acts'>" +
+          "<button type='button' class='btn small ghost' data-exp-edit='" + x.id + "'>編輯</button>" +
+          "<button type='button' class='btn small danger' data-exp-del='" + x.id + "'>刪除</button>" +
+        "</div></td></tr>";
+    }).join("") + "</tbody></table>";
+}
+document.getElementById("exp-filter").addEventListener("change", renderExposures);
+function cancelExpEdit(){
+  editingExpId = null;
+  document.getElementById("exp-form").reset();
+  document.getElementById("exp-unit-custom-wrap").hidden = true;
+  document.getElementById("exp-form-title").textContent = "新增暴露盤點";
+  document.getElementById("exp-submit").textContent = "新增至清冊";
+  document.getElementById("exp-cancel").hidden = true;
+}
+document.getElementById("exp-cancel").addEventListener("click", cancelExpEdit);
+document.getElementById("exp-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var unitSel = document.getElementById("exp-unit").value;
+  var unit = unitSel === "__other__"
+    ? document.getElementById("exp-unit-custom").value.trim() : unitSel;
+  if (!unit){ document.getElementById("exp-unit-custom").focus(); return; }
+  var rec = {
+    id: editingExpId || uid(),
+    unit: unit,
+    cat: document.getElementById("exp-cat").value,
+    type: document.getElementById("exp-type").value,
+    level: document.getElementById("exp-level").value.trim(),
+    people: document.getElementById("exp-people").value,
+    status: document.getElementById("exp-status").value,
+    date: document.getElementById("exp-date").value,
+    owner: document.getElementById("exp-owner").value.trim(),
+    note: document.getElementById("exp-note").value.trim()
+  };
+  if (editingExpId){
+    exposures = exposures.map(function(x){ return x.id === editingExpId ? rec : x; });
+  } else {
+    exposures.unshift(rec);
+  }
+  save(LS.exp, exposures, "saved-exp");
+  cancelExpEdit();
+  renderExposures();
+});
+document.getElementById("exp-list").addEventListener("click", function(e){
+  var editBtn = e.target.closest("button[data-exp-edit]");
+  var delBtn = e.target.closest("button[data-exp-del]");
+  if (editBtn){
+    var x = exposures.filter(function(r){ return r.id === editBtn.dataset.expEdit; })[0];
+    if (!x) return;
+    editingExpId = x.id;
+    var known = DEPTS.some(function(d){ return d.name === x.unit; });
+    document.getElementById("exp-unit").value = known ? x.unit : "__other__";
+    document.getElementById("exp-unit-custom-wrap").hidden = known;
+    document.getElementById("exp-unit-custom").value = known ? "" : x.unit;
+    document.getElementById("exp-cat").value = x.cat;
+    document.getElementById("exp-type").value = x.type;
+    document.getElementById("exp-level").value = x.level || "";
+    document.getElementById("exp-people").value = x.people || "";
+    document.getElementById("exp-status").value = x.status;
+    document.getElementById("exp-date").value = x.date || "";
+    document.getElementById("exp-owner").value = x.owner || "";
+    document.getElementById("exp-note").value = x.note || "";
+    document.getElementById("exp-form-title").textContent = "編輯暴露盤點：" + x.unit;
+    document.getElementById("exp-submit").textContent = "儲存修改";
+    document.getElementById("exp-cancel").hidden = false;
+    document.getElementById("exp-form").scrollIntoView({behavior:"smooth"});
+  }
+  if (delBtn){
+    if (delBtn.dataset.armed){
+      exposures = exposures.filter(function(r){ return r.id !== delBtn.dataset.expDel; });
+      save(LS.exp, exposures, "saved-exp");
+      renderExposures();
+    } else {
+      delBtn.dataset.armed = "1";
+      delBtn.textContent = "確定刪除？";
+      setTimeout(function(){ if (delBtn.isConnected){ delete delBtn.dataset.armed; delBtn.textContent = "刪除"; } }, 4000);
+    }
+  }
+});
+document.getElementById("btn-csv-exp").addEventListener("click", function(){
+  var rows = [["單位","職類","暴露種類","強度／監測值","暴露人數","確認狀態","盤點日期","負責人","備註"]];
+  exposures.forEach(function(x){
+    rows.push([x.unit,x.cat,x.type,x.level,x.people,x.status,x.date,x.owner,x.note]);
+  });
+  downloadCSV("特殊作業暴露清冊.csv", rows);
+});
+
+/* ================= 感管清冊 ================= */
+var infections = load(LS.inf, null);
+if (!infections){
+  infections = INF_SEED.map(function(s){
+    return {id:uid(), name:s.name, target:s.target, level:s.level,
+            status:"待感管室確認", note:s.note};
+  });
+  save(LS.inf, infections);
+}
+function renderInfections(){
+  document.getElementById("cnt-inf").textContent = infections.length;
+  var box = document.getElementById("inf-list");
+  if (!infections.length){
+    box.innerHTML = "<div class='empty'><b>清冊目前空白</b>用下方表單新增感管加作項目。</div>";
+    return;
+  }
+  var levels = ["必要","建議","評估中"];
+  var statuses = ["待感管室確認","已確認","不適用"];
+  box.innerHTML = "<table class='reg'><thead><tr>" +
+    "<th>項目</th><th>適用對象</th><th>需求等級</th><th>確認狀態</th><th>備註</th><th>操作</th>" +
+    "</tr></thead><tbody>" +
+    infections.map(function(x){
+      function opts(list, cur){
+        return list.map(function(o){
+          return "<option" + (o===cur ? " selected" : "") + ">" + esc(o) + "</option>";
+        }).join("");
+      }
+      return "<tr>" +
+        "<td data-k='項目'><b>" + esc(x.name) + "</b>" +
+          (x.status === "待感管室確認" ? "<span class='badge'>待確認</span>" : "") + "</td>" +
+        "<td data-k='適用對象'>" + esc(x.target || "—") + "</td>" +
+        "<td data-k='需求等級'><select data-inf-level='" + x.id + "' aria-label='需求等級'>" + opts(levels, x.level) + "</select></td>" +
+        "<td data-k='確認狀態'><select data-inf-status='" + x.id + "' aria-label='確認狀態'>" + opts(statuses, x.status) + "</select></td>" +
+        "<td data-k='備註'>" + esc(x.note || "—") + "</td>" +
+        "<td data-k='操作'><button type='button' class='btn small danger' data-inf-del='" + x.id + "'>刪除</button></td>" +
+        "</tr>";
+    }).join("") + "</tbody></table>";
+}
+document.getElementById("inf-list").addEventListener("change", function(e){
+  var lv = e.target.closest("select[data-inf-level]");
+  var st = e.target.closest("select[data-inf-status]");
+  if (lv) infections.forEach(function(x){ if (x.id === lv.dataset.infLevel) x.level = lv.value; });
+  if (st) infections.forEach(function(x){ if (x.id === st.dataset.infStatus) x.status = st.value; });
+  if (lv || st){ save(LS.inf, infections, "saved-inf"); renderInfections(); }
+});
+document.getElementById("inf-list").addEventListener("click", function(e){
+  var del = e.target.closest("button[data-inf-del]");
+  if (!del) return;
+  if (del.dataset.armed){
+    infections = infections.filter(function(x){ return x.id !== del.dataset.infDel; });
+    save(LS.inf, infections, "saved-inf");
+    renderInfections();
+  } else {
+    del.dataset.armed = "1";
+    del.textContent = "確定刪除？";
+    setTimeout(function(){ if (del.isConnected){ delete del.dataset.armed; del.textContent = "刪除"; } }, 4000);
+  }
+});
+document.getElementById("inf-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = document.getElementById("inf-name").value.trim();
+  if (!name) return;
+  infections.push({
+    id: uid(), name: name,
+    target: document.getElementById("inf-target").value.trim() || "醫療照護人員",
+    level: document.getElementById("inf-level").value,
+    status: "待感管室確認",
+    note: document.getElementById("inf-note").value.trim()
+  });
+  save(LS.inf, infections, "saved-inf");
+  e.target.reset();
+  document.getElementById("inf-level").value = "建議";
+  renderInfections();
+});
+document.getElementById("btn-csv-inf").addEventListener("click", function(){
+  var rows = [["項目","適用對象","需求等級","確認狀態","備註"]];
+  infections.forEach(function(x){ rows.push([x.name,x.target,x.level,x.status,x.note]); });
+  downloadCSV("感染管制加作清冊.csv", rows);
+});
+
+/* ================= 初始化 ================= */
+renderMatrix();
+renderDepts();
+renderExposures();
+renderInfections();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script></body>
+</html>
