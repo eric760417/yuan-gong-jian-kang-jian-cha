@@ -335,7 +335,7 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.2.0</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.3.0</div>
   <h1>員工健康檢查<br>職類對照表</h1>
   <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋感染管制加作＋食安供膳</b>勾選對照，附科室單位建議、<b>人員名冊健檢追蹤</b>、特殊作業暴露清冊與感管加作清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點、感染管制室確認後，才是院方規定。</p>
   <div class="stamp">待確認</div>
@@ -424,7 +424,7 @@ body.print-mode .mobile-list{display:none!important}
 <!-- ============ 人員名冊 ============ -->
 <section id="tab-roster" hidden>
   <h2>人員名冊與健檢追蹤</h2>
-  <p class="sub">鍵入或批次貼上各科室人員，追蹤並修正人員狀況：科室（52 科室單位下拉）、七職類、狀態（在職／調科／離職／留停）、上次健檢日期與下次到期（<b>特殊作業每年</b>；一般依年齡 65 歲以上每年、40 歲以上未滿 65 歲每 3 年、未滿 40 歲每 5 年）。應檢項目依職類對照表勾選與特殊作業／感管／供膳標記自動帶入，標記可逐人修正。<b>個資提醒：本名冊不存身分證字號</b>（員編欄會擋下身分證格式），也不存檢查結果；出生年僅供頻率推算，可留空（以 3 年估算）。名冊納入 JSON 備份與 Supabase 同步包，分享同步設定前請先評估。</p>
+  <p class="sub">鍵入或批次貼上各科室人員，追蹤並修正人員狀況：科室（52 科室單位下拉）、七職類、職稱（主任、護理長等常用下拉或自填）、狀態（在職／調科／離職／留停）、上次健檢日期與下次到期（<b>特殊作業每年</b>；一般依年齡 65 歲以上每年、40 歲以上未滿 65 歲每 3 年、未滿 40 歲每 5 年）。應檢項目依職類對照表勾選與特殊作業／感管／供膳標記自動帶入，標記可逐人修正。<b>個資提醒：本名冊不存身分證字號</b>（員編欄會擋下身分證格式），也不存檢查結果；出生年僅供頻率推算，可留空（以 3 年估算）。名冊納入 JSON 備份與 Supabase 同步包，分享同步設定前請先評估。</p>
 
   <div class="roster-stats" id="roster-stats" aria-label="名冊總覽"></div>
   <div class="toolbar" style="margin-top:0">
@@ -461,6 +461,14 @@ body.print-mode .mobile-list{display:none!important}
       <div class="field">
         <label for="person-cat">職類</label>
         <select id="person-cat"></select>
+      </div>
+      <div class="field">
+        <label for="person-title">職稱</label>
+        <select id="person-title"></select>
+      </div>
+      <div class="field" id="person-title-custom-wrap" hidden>
+        <label for="person-title-custom">自填職稱</label>
+        <input type="text" id="person-title-custom" placeholder="例：院長、副院長、技術長">
       </div>
       <div class="field">
         <label for="person-hire">到職日</label>
@@ -503,10 +511,10 @@ body.print-mode .mobile-list{display:none!important}
 
   <form class="reg" id="roster-import-form">
     <h3>批次貼上匯入／CSV 匯入</h3>
-    <p class="sub" style="margin-bottom:12px">從 Excel 複製貼上，一列一人，欄位以 Tab、逗號或空白分隔，順序不限，例：「王小明　護理科　護理　A0123　2020-01-15」。科室、職類、狀態、日期會自動辨識，第二個日期視為上次健檢日期；可加「特殊／感管／供膳」標記，未加則依職類科室自動帶入。也可匯入本頁匯出的 CSV（依表頭對應）。匯入前先預覽，重複者（員編或姓名＋科室相同）自動略過。請勿貼上身分證字號。</p>
+    <p class="sub" style="margin-bottom:12px">從 Excel 複製貼上，一列一人，欄位以 Tab、逗號或空白分隔，順序不限，例：「王小明　護理科　護理　護理長　A0123　2020-01-15」。科室、職類、常用職稱（主任、護理長等）、狀態、日期會自動辨識，第二個日期視為上次健檢日期；可加「特殊／感管／供膳」標記，未加則依職類科室自動帶入。也可匯入本頁匯出的 CSV（依表頭對應）。匯入前先預覽，重複者（員編或姓名＋科室相同）自動略過。請勿貼上身分證字號。</p>
     <div class="field">
       <label for="roster-paste">貼上名冊（每列一人）</label>
-      <textarea class="paste" id="roster-paste" placeholder="王小明&#9;護理科&#9;護理&#9;A0123&#9;2020-01-15"></textarea>
+      <textarea class="paste" id="roster-paste" placeholder="王小明&#9;護理科&#9;護理&#9;護理長&#9;A0123&#9;2020-01-15"></textarea>
     </div>
     <div class="form-acts">
       <button class="btn ghost" type="button" id="btn-roster-parse">解析預覽</button>
@@ -520,7 +528,7 @@ body.print-mode .mobile-list{display:none!important}
 
   <div class="roster-filters">
     <div class="field">
-      <label for="roster-search">搜尋姓名／員編／科室</label>
+      <label for="roster-search">搜尋姓名／員編／科室／職稱</label>
       <input type="search" id="roster-search" placeholder="例：王小明、A0123">
     </div>
     <div class="field">
@@ -530,6 +538,10 @@ body.print-mode .mobile-list{display:none!important}
     <div class="field">
       <label for="roster-cat-filter">職類</label>
       <select id="roster-cat-filter"></select>
+    </div>
+    <div class="field">
+      <label for="roster-title-filter">職稱</label>
+      <select id="roster-title-filter"></select>
     </div>
     <div class="field">
       <label for="roster-emp-filter">人員狀態</label>
@@ -713,7 +725,7 @@ body.print-mode .mobile-list{display:none!important}
       </div>
       <div class="preview" id="sync-conflict" hidden></div>
       <div class="msg" id="sync-msg" role="status" aria-live="polite" hidden></div>
-      <div class="warn-note"><b>金鑰安全：</b>本頁只收 anon public key，拒絕 service_role key 與密碼。依下方 SQL 的存取政策，拿到 anon key 的人即可讀寫這份資料，請只在院內可信人員間分享設定，勿公開貼出。同步包含人員名冊（姓名、員編、科室、健檢日期），不含身分證字號與檢查結果數值；名冊屬個資，分享設定前請先評估，清冊備註也不要登錄個人健康檢查結果。</div>
+      <div class="warn-note"><b>金鑰安全：</b>本頁只收 anon public key，拒絕 service_role key 與密碼。依下方 SQL 的存取政策，拿到 anon key 的人即可讀寫這份資料，請只在院內可信人員間分享設定，勿公開貼出。同步包含人員名冊（姓名、員編、科室、職稱、健檢日期），不含身分證字號與檢查結果數值；名冊屬個資，分享設定前請先評估，清冊備註也不要登錄個人健康檢查結果。</div>
     </div>
   </div>
 
@@ -770,7 +782,7 @@ create trigger jiankang_touch
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.2.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>公版使用說明（v1.3.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
   <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），感管加作須經感染管制室確認，廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
@@ -1147,6 +1159,7 @@ document.querySelector(".tabs").addEventListener("click", function(e){
 /* 人員名冊狀態（起始空白；邏輯見下方名冊區塊） */
 var personnel = load(LS.roster, []);
 if (!Array.isArray(personnel)) personnel = [];
+personnel.forEach(function(p){ if (p && typeof p.title !== "string") p.title = ""; });
 
 /* ================= 科室頁 ================= */
 var deptGroup = "";
@@ -1468,15 +1481,20 @@ document.getElementById("btn-csv-inf").addEventListener("click", function(){
 });
 
 /* ================= 人員名冊 =================
-   個資原則：只存姓名、員編、科室、職類、到職日、出生年與健檢日期，
+   個資原則：只存姓名、員編、科室、職類、職稱、到職日、出生年與健檢日期，
    不存身分證字號（員編欄擋身分證格式）、不存檢查結果。起始空白。 */
 var EMP_STATUS = ["在職","調科","離職","留停"];
+/* 常用職稱下拉（可自填其他職稱，例：院長、副院長、技術長）。 */
+var COMMON_TITLES = ["主任","副主任","護理長","副護理長","組長",
+  "醫師","護理師","護士","藥師","檢驗師","放射師","營養師",
+  "廚師","技工","工友","行政人員","秘書","專員","科員","辦事員","書記"];
 var TW_ID_RE = /^[A-Za-z][12]\d{8}$/;
 var SECTION_SHORT = {general:"法定一般", special:"特殊加作", infection:"感管加作", food:"食安供膳"};
 var editingPersonId = null;
 var expandedPersonId = null;
 var rosterPreviewData = null;
 var rosterDeptFilterSig = "";
+var rosterTitleFilterSig = "";
 
 function catKeyByName(name){
   var c = CATS.filter(function(x){ return x.name === name; })[0];
@@ -1600,6 +1618,7 @@ function parseRosterText(text){
   var idx = hasHeader ? {
     name: col(["姓名"]), employeeNo: col(["員編","員工編號","編號"]),
     department: col(["科室","單位","部門"]), category: col(["職類"]),
+    title: col(["職稱","職務","職銜"]),
     hireDate: col(["到職"]), birthYear: col(["出生年","出生"]),
     status: col(["在職狀態","人員狀態","狀態"]), lastCheck: col(["上次健檢","最近健檢","健檢日期"]),
     special: col(["特殊"]), infection: col(["感管"]), food: col(["供膳"]), note: col(["備註"])
@@ -1625,6 +1644,7 @@ function parseRosterText(text){
         employeeNo: get(idx.employeeNo),
         department: department,
         category: category,
+        title: get(idx.title),
         hireDate: normalizeDateStr(get(idx.hireDate)),
         birthYear: /^\d{4}$/.test(birthRaw) ? Number(birthRaw) : null,
         employmentStatus: EMP_STATUS.indexOf(statusRaw) >= 0 ? statusRaw : "在職",
@@ -1638,10 +1658,11 @@ function parseRosterText(text){
       var tokens = cells.length === 1
         ? cells[0].split(/\s+/).filter(Boolean)
         : cells.filter(Boolean);
-      var rest = [], dept2 = "", cat2 = "", status2 = "在職", dates = [];
+      var rest = [], dept2 = "", cat2 = "", title2 = "", status2 = "在職", dates = [];
       var special = false, infection = false, food = false, flagSeen = false;
       tokens.forEach(function(token){
         if (catNames.indexOf(token) >= 0) cat2 = token;
+        else if (COMMON_TITLES.indexOf(token) >= 0) title2 = token;
         else if (deptNames.indexOf(token) >= 0) dept2 = token;
         else if (EMP_STATUS.indexOf(token) >= 0) status2 = token;
         else if (parseDateStr(token)) dates.push(normalizeDateStr(token));
@@ -1654,7 +1675,7 @@ function parseRosterText(text){
       var flags2 = suggestedFlags(finalCat, dept2);
       person = {
         name: rest[0] || "", employeeNo: rest[1] || "", department: dept2,
-        category: finalCat,
+        category: finalCat, title: title2,
         hireDate: dates[0] || "", birthYear: null, employmentStatus: status2,
         lastCheckDate: dates[1] || "",
         specialFlag: flagSeen ? special : flags2.specialFlag,
@@ -1698,7 +1719,16 @@ function parseRosterText(text){
   document.getElementById("roster-cat-filter").innerHTML =
     "<option value=''>全部職類</option>" +
     CATS.map(function(c){ return "<option>" + c.name + "</option>"; }).join("");
+  document.getElementById("person-title").innerHTML =
+    "<option value=''>請選擇職稱（可留空）</option>" +
+    COMMON_TITLES.map(function(t){ return "<option>" + t + "</option>"; }).join("") +
+    "<option value='__custom__'>其他（自填）</option>";
 })();
+function formTitleValue(){
+  var v = document.getElementById("person-title").value;
+  return v === "__custom__"
+    ? document.getElementById("person-title-custom").value.trim() : v;
+}
 function formDeptValue(){
   var v = document.getElementById("person-dept").value;
   return v === "__custom__"
@@ -1737,6 +1767,7 @@ function resetPersonForm(){
   editingPersonId = null;
   document.getElementById("person-form").reset();
   document.getElementById("person-dept-custom-wrap").hidden = true;
+  document.getElementById("person-title-custom-wrap").hidden = true;
   document.getElementById("person-cat").value = "行政";
   setFormFlags(suggestedFlags("行政", ""));
   document.getElementById("person-form-title").textContent = "鍵入人員";
@@ -1754,6 +1785,9 @@ document.getElementById("person-dept").addEventListener("change", function(e){
     setFormFlags(suggestedFlags(document.getElementById("person-cat").value, v));
   }
   updateReqNote();
+});
+document.getElementById("person-title").addEventListener("change", function(e){
+  document.getElementById("person-title-custom-wrap").hidden = e.target.value !== "__custom__";
 });
 document.getElementById("person-cat").addEventListener("change", function(e){
   setFormFlags(suggestedFlags(e.target.value, formDeptValue()));
@@ -1786,6 +1820,7 @@ document.getElementById("person-form").addEventListener("submit", function(e){
     employeeNo: employeeNo,
     department: formDeptValue(),
     category: like.category,
+    title: formTitleValue(),
     hireDate: document.getElementById("person-hire").value,
     birthYear: birthRaw === "" ? null : Number(birthRaw),
     employmentStatus: document.getElementById("person-status").value,
@@ -1811,7 +1846,8 @@ function showRosterPreview(result){
   rosterPreviewData = result;
   var box = document.getElementById("roster-preview");
   var names = result.people.slice(0, 8).map(function(p){
-    return esc(p.name) + "（" + esc(p.department || "未填科室") + "／" + esc(p.category) + "）";
+    return esc(p.name) + "（" + esc(p.department || "未填科室") + "／" + esc(p.category) +
+      (p.title ? "／" + esc(p.title) : "") + "）";
   }).join("、");
   box.innerHTML =
     "<h4>匯入預覽</h4>" +
@@ -1902,9 +1938,28 @@ function refreshDeptFilterOptions(){
   sel.innerHTML = html;
   sel.value = cur;
 }
+function refreshTitleFilterOptions(){
+  var custom = [];
+  personnel.forEach(function(p){
+    if (p.title && COMMON_TITLES.indexOf(p.title) < 0 &&
+        custom.indexOf(p.title) < 0) custom.push(p.title);
+  });
+  var sig = custom.join("|");
+  if (sig === rosterTitleFilterSig &&
+      document.getElementById("roster-title-filter").options.length > 1) return;
+  rosterTitleFilterSig = sig;
+  var sel = document.getElementById("roster-title-filter");
+  var cur = sel.value;
+  sel.innerHTML = "<option value=''>全部職稱</option>" +
+    COMMON_TITLES.map(function(t){ return "<option>" + esc(t) + "</option>"; }).join("") +
+    custom.map(function(t){ return "<option>" + esc(t) + "</option>"; }).join("") +
+    "<option value='__none__'>（未填職稱）</option>";
+  sel.value = cur;
+}
 function renderRoster(){
   document.getElementById("cnt-roster").textContent = personnel.length;
   refreshDeptFilterOptions();
+  refreshTitleFilterOptions();
   var infos = {};
   personnel.forEach(function(p){ infos[p.id] = checkInfo(p); });
   var active = personnel.filter(isActivePerson);
@@ -1973,13 +2028,15 @@ function renderRoster(){
   /* 篩選後清單 */
   var q = document.getElementById("roster-search").value.trim();
   var catFilter = document.getElementById("roster-cat-filter").value;
+  var titleFilter = document.getElementById("roster-title-filter").value;
   var empFilter = document.getElementById("roster-emp-filter").value;
   var visible = personnel.filter(function(p){
     var st = infos[p.id].status;
     return (!q || p.name.indexOf(q) >= 0 || (p.employeeNo || "").indexOf(q) >= 0 ||
-            (p.department || "").indexOf(q) >= 0) &&
+            (p.department || "").indexOf(q) >= 0 || (p.title || "").indexOf(q) >= 0) &&
       (!deptFilter || (deptFilter === "__none__" ? !p.department : p.department === deptFilter)) &&
       (!catFilter || p.category === catFilter) &&
+      (!titleFilter || (titleFilter === "__none__" ? !p.title : p.title === titleFilter)) &&
       (!empFilter || p.employmentStatus === empFilter) &&
       (!checkFilter || (checkFilter === "未檢逾期"
         ? st === "未檢" || st === "逾期" : st === checkFilter));
@@ -1991,7 +2048,7 @@ function renderRoster(){
     box.innerHTML = "<div class='empty'><b>" +
       (personnel.length ? "目前篩選條件下沒有人員" : "名冊目前空白") + "</b>" +
       (personnel.length ? "請調整搜尋或篩選。" :
-        "用上方表單逐人鍵入，或批次貼上 Excel 名冊匯入（姓名、科室、職類、員編、到職日）。") +
+        "用上方表單逐人鍵入，或批次貼上 Excel 名冊匯入（姓名、科室、職類、職稱、員編、到職日）。") +
       "</div>";
     updateReqNote();
     return;
@@ -2004,6 +2061,7 @@ function renderRoster(){
       "<div class='person-head'>" +
         "<span class='pn'>" + esc(p.name) + "</span>" +
         (p.employeeNo ? "<span class='dim'>" + esc(p.employeeNo) + "</span>" : "") +
+        (p.title ? "<span>" + esc(p.title) + "</span>" : "") +
         "<span>" + esc(p.department || "（未填科室）") + "</span>" +
         "<span class='cat-tag'>" + esc(p.category) + "</span>" +
         "<span class='dim'>" + esc(p.employmentStatus) + "</span>" +
@@ -2057,7 +2115,7 @@ document.getElementById("dept-stats-list").addEventListener("click", function(e)
 ["roster-search"].forEach(function(id){
   document.getElementById(id).addEventListener("input", renderRoster);
 });
-["roster-dept-filter","roster-cat-filter","roster-emp-filter","roster-check-filter"].forEach(function(id){
+["roster-dept-filter","roster-cat-filter","roster-title-filter","roster-emp-filter","roster-check-filter"].forEach(function(id){
   document.getElementById(id).addEventListener("change", renderRoster);
 });
 document.getElementById("roster-list").addEventListener("click", function(e){
@@ -2084,6 +2142,11 @@ document.getElementById("roster-list").addEventListener("click", function(e){
     document.getElementById("person-dept-custom").value = known ? "" : (p.department || "");
     document.getElementById("person-cat").value =
       CATS.some(function(c){ return c.name === p.category; }) ? p.category : "行政";
+    var titleKnown = COMMON_TITLES.indexOf(p.title || "") >= 0;
+    document.getElementById("person-title").value =
+      p.title ? (titleKnown ? p.title : "__custom__") : "";
+    document.getElementById("person-title-custom-wrap").hidden = titleKnown || !p.title;
+    document.getElementById("person-title-custom").value = titleKnown ? "" : (p.title || "");
     document.getElementById("person-hire").value = normalizeDateStr(p.hireDate || "");
     document.getElementById("person-birth").value =
       p.birthYear == null ? "" : String(p.birthYear);
@@ -2115,14 +2178,14 @@ document.getElementById("roster-list").addEventListener("click", function(e){
   }
 });
 document.getElementById("btn-csv-roster").addEventListener("click", function(){
-  var rows = [["姓名","員編","科室","職類","到職日","出生年","狀態","上次健檢日期",
+  var rows = [["姓名","員編","科室","職稱","職類","到職日","出生年","狀態","上次健檢日期",
                "下次到期","健檢狀態","頻率依據","特殊作業","感管","供膳","應檢項目","備註"]];
   personnel.forEach(function(p){
     var info = checkInfo(p);
     var items = requiredGroups(p).map(function(g){
       return g.items.map(function(name){ return g.title + ":" + name; }).join("；");
     }).filter(Boolean).join("；");
-    rows.push([p.name, p.employeeNo || "", p.department || "", p.category,
+    rows.push([p.name, p.employeeNo || "", p.department || "", p.title || "", p.category,
       p.hireDate || "", p.birthYear == null ? "" : String(p.birthYear),
       p.employmentStatus, p.lastCheckDate || "", info.nextDue, info.status, info.basis,
       p.specialFlag ? "是" : "否", p.infectionFlag ? "是" : "否",
@@ -2253,6 +2316,7 @@ function validatePackage(raw){
         name: strField(p.name).slice(0, 40).trim(),
         employeeNo: employeeNo,
         department: strField(p.department).slice(0, 60),
+        title: strField(p.title).slice(0, 40),
         category: catNames.indexOf(p.category) >= 0 ? p.category
           : (p.category === "病理檢驗" ? "病理" : "行政"),
         hireDate: strField(p.hireDate).slice(0, 20),

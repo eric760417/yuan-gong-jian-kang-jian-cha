@@ -10,3 +10,5 @@
 - 預設勾選為建議範例，實際辦理前請由職業安全衛生室盤點暴露、感染管制室確認。
 
 介面設計方法 unslop — Damir Sokolovsky（CC BY 4.0）https://github.com/heydamir/unslop
+
+- v1.3.0：人員名冊新增職稱欄位（21種常用職稱＋自填、批次/CSV/搜尋篩選/同步全含）。
