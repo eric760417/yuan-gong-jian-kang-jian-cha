@@ -339,7 +339,7 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.0</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.1</div>
   <h1>員工健康檢查<br>職類對照表</h1>
   <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋感染管制加作＋食安供膳</b>勾選對照，附科室單位建議、<b>人員名冊健檢追蹤</b>、特殊作業暴露清冊與感管加作清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點、感染管制室確認後，才是院方規定。</p>
   <div class="stamp">待確認</div>
@@ -769,6 +769,9 @@ body.print-mode .mobile-list{display:none!important}
 
 alter table public.jiankang_state enable row level security;
 
+grant usage on schema public to anon;
+grant select, insert, update on table public.jiankang_state to anon;
+
 drop policy if exists "jiankang anon select" on public.jiankang_state;
 drop policy if exists "jiankang anon insert" on public.jiankang_state;
 drop policy if exists "jiankang anon update" on public.jiankang_state;
@@ -796,7 +799,9 @@ $$;
 drop trigger if exists jiankang_touch on public.jiankang_state;
 create trigger jiankang_touch
   before insert or update on public.jiankang_state
-  for each row execute function public.jiankang_touch_updated_at();</pre>
+  for each row execute function public.jiankang_touch_updated_at();
+
+notify pgrst, 'reload schema';</pre>
     <div class="form-acts" style="margin-top:0">
       <button class="btn ghost" type="button" id="btn-sql-copy">複製建表 SQL</button>
       <span class="saved" id="sql-copy-note"></span>
@@ -805,7 +810,7 @@ create trigger jiankang_touch
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.4.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>公版使用說明（v1.4.1）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
   <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），感管加作須經感染管制室確認，廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
@@ -2817,9 +2822,9 @@ function supaRequest(settings, path, method, body, prefer){
 }
 function describeHttp(res){
   var detail = "";
-  if (isObj(res.body)) detail = res.body.message || res.body.hint || res.body.code || "";
+  if (isObj(res.body)) detail = [res.body.message, res.body.hint].filter(Boolean).join("；") || res.body.code || "";
   if (res.status === 401 || res.status === 403)
-    return "金鑰或權限不符（HTTP " + res.status + "）：請確認填的是 anon public key，且已執行下方建表 SQL 的存取政策。";
+    return "金鑰或權限不符（HTTP " + res.status + "）：請確認填的是 anon public key，且已完整執行下方建表 SQL（含 grant 授權與存取政策，缺 grant 會 permission denied）。" + (detail ? " 伺服器訊息：" + detail : "");
   if (res.status === 404)
     return "找不到資料表 jiankang_state（HTTP 404）：請先在 Supabase SQL Editor 執行下方建表 SQL。";
   return "雲端回應錯誤（HTTP " + res.status + "）" + (detail ? "：" + detail : "") + "。";
@@ -2829,6 +2834,7 @@ function networkErrorText(err){
   return "無法連上 Supabase，請確認 Project URL 正確、裝置已連網。";
 }
 var REST_ROW = "/rest/v1/jiankang_state?id=eq.main";
+function isEmptyCloudData(d){ return !d || (isObj(d) && Object.keys(d).length === 0); }
 
 document.getElementById("btn-sb-test").addEventListener("click", function(){
   if (sbBusy) return;
@@ -2836,7 +2842,7 @@ document.getElementById("btn-sb-test").addEventListener("click", function(){
   if (v.error){ setMsg("sync-msg", "err", "<b>無法測試</b>：" + esc(v.error)); return; }
   setSbBusy(true);
   setMsg("sync-msg", "warn", "連線測試中…");
-  supaRequest(v.settings, REST_ROW + "&select=id,updated_at", "GET")
+  supaRequest(v.settings, REST_ROW + "&select=id,data,updated_at", "GET")
     .then(function(res){
       if (!res.ok){
         if (!inputsDifferFromSaved()) cloudCheckState = "error";
@@ -2844,13 +2850,14 @@ document.getElementById("btn-sb-test").addEventListener("click", function(){
         return;
       }
       var row = Array.isArray(res.body) ? res.body[0] : null;
+      if (row && isEmptyCloudData(row.data)) row = null;
       if (!inputsDifferFromSaved()){
         checkedCloudAt = row ? row.updated_at : null;
         cloudCheckState = "ok";
       }
       setMsg("sync-msg", "ok", "<b>連線成功</b>。" + (row
         ? "雲端已有資料，最後更新 " + esc(fmtTime(row.updated_at)) + "。"
-        : "雲端尚無資料（main 列不存在），按「上傳至雲端」即可建立。") +
+        : "雲端尚無資料，按「上傳至雲端」即可建立。") +
         (inputsDifferFromSaved() ? "（設定尚未儲存，儲存後才能上傳／下載）" : ""));
       renderSyncStatus();
     })
@@ -2913,10 +2920,11 @@ function doUpload(force){
   if (!settings) return;
   setSbBusy(true);
   setMsg("sync-msg", "warn", "上傳前檢查雲端版本中…");
-  supaRequest(settings, REST_ROW + "&select=id,updated_at", "GET")
+  supaRequest(settings, REST_ROW + "&select=id,data,updated_at", "GET")
     .then(function(res){
       if (!res.ok) throw {http:res};
       var row = Array.isArray(res.body) ? res.body[0] : null;
+      if (row && isEmptyCloudData(row.data)) row = null;
       var m = syncMetaLoad();
       if (row && !force){
         var reasons = [];
@@ -2978,10 +2986,10 @@ function doDownload(force){
     .then(function(res){
       if (!res.ok) throw {http:res};
       var row = Array.isArray(res.body) ? res.body[0] : null;
-      if (!row){
+      if (!row || isEmptyCloudData(row.data)){
         checkedCloudAt = null; cloudCheckState = "ok";
         renderSyncStatus();
-        setMsg("sync-msg", "warn", "<b>雲端尚無資料</b>（main 列不存在）：請先在有資料的裝置按「上傳至雲端」。");
+        setMsg("sync-msg", "warn", "<b>雲端尚無資料</b>：請先在有資料的裝置按「上傳至雲端」，再回來下載。");
         return;
       }
       var v = validatePackage(row.data);
@@ -3062,11 +3070,11 @@ document.getElementById("btn-sql-copy").addEventListener("click", function(){
   if (!s) return;
   cloudCheckState = "checking";
   renderSyncStatus();
-  supaRequest(s, REST_ROW + "&select=id,updated_at", "GET")
+  supaRequest(s, REST_ROW + "&select=id,data,updated_at", "GET")
     .then(function(res){
       if (res.ok){
         var row = Array.isArray(res.body) ? res.body[0] : null;
-        checkedCloudAt = row ? row.updated_at : null;
+        checkedCloudAt = (row && !isEmptyCloudData(row.data)) ? row.updated_at : null;
         cloudCheckState = "ok";
       } else {
         cloudCheckState = "error";
