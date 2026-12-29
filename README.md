@@ -12,4 +12,5 @@
 介面設計方法 unslop — Damir Sokolovsky（CC BY 4.0）https://github.com/heydamir/unslop
 
 - v1.3.0：人員名冊新增職稱欄位（21種常用職稱＋自填、批次/CSV/搜尋篩選/同步全含）。
+- v1.4.2：Supabase 連線修復（key/URL 貼上自動去除空白換行、Service Worker 不再攔截跨域 API、錯誤訊息顯示實際原因）。
 - v1.4.1：檢查頻率可修正（全域六項設定、感管／供膳可不納入到期推算、重置法定預設 5/3/1/1/1/1 年、個人頻率覆寫、批次「每2年」與 CSV 個人頻率欄、同步包 version 4）。

@@ -339,7 +339,7 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.1</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.2</div>
   <h1>員工健康檢查<br>職類對照表</h1>
   <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋感染管制加作＋食安供膳</b>勾選對照，附科室單位建議、<b>人員名冊健檢追蹤</b>、特殊作業暴露清冊與感管加作清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點、感染管制室確認後，才是院方規定。</p>
   <div class="stamp">待確認</div>
@@ -810,7 +810,7 @@ notify pgrst, 'reload schema';</pre>
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.4.1）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>公版使用說明（v1.4.2）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
   <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），感管加作須經感染管制室確認，廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
@@ -2715,8 +2715,8 @@ function keyRole(key){
   }catch(e){ return ""; }
 }
 function validateSettingsInput(){
-  var urlRaw = document.getElementById("sb-url").value.trim();
-  var key = document.getElementById("sb-key").value.trim();
+  var urlRaw = document.getElementById("sb-url").value.replace(/\s+/g, "");
+  var key = document.getElementById("sb-key").value.replace(/\s+/g, "");
   if (!urlRaw) return {error:"請填 Project URL。"};
   if (!key) return {error:"請填 anon public key。"};
   var u;
@@ -2805,6 +2805,9 @@ function supaRequest(settings, path, method, body, prefer){
   var timer = controller ? setTimeout(function(){ controller.abort(); }, 15000) : null;
   return fetch(settings.url + path, {
     method: method,
+    mode: "cors",
+    cache: "no-store",
+    credentials: "omit",
     headers: headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     signal: controller ? controller.signal : undefined
@@ -2831,7 +2834,7 @@ function describeHttp(res){
 }
 function networkErrorText(err){
   if (err && err.name === "AbortError") return "連線逾時，請確認網路後再試。";
-  return "無法連上 Supabase，請確認 Project URL 正確、裝置已連網。";
+  return "無法連上 Supabase（" + ((err && err.message) || "Failed to fetch") + "）：請確認 Project URL 正確、裝置已連網；若在內嵌預覽／私人空間開啟，外部連線可能被封鎖，請改用公版網頁版開啟再試。";
 }
 var REST_ROW = "/rest/v1/jiankang_state?id=eq.main";
 function isEmptyCloudData(d){ return !d || (isObj(d) && Object.keys(d).length === 0); }
