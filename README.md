@@ -5,13 +5,14 @@
 判定原則：護理依單位暴露判定（手術室／病理科甲醛、影像／核醫／放腫／心導管游離輻射為範例）；甲醛混合物重量比超過百分之一屬特別危害健康作業，僅採樣運送福馬林檢體由職業醫學科醫師評估；工務憑監測或作業事實勾選；廚房職安與食安雙法規分別辦理，胸部 X 光可共用。
 
 - 線上版（PWA）：https://eric760417.github.io/yuan-gong-jian-kang-jian-cha/
-- 資料預設存放在使用者自己的瀏覽器（localStorage）；「資料同步」分頁可匯出／匯入 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。起始空白、不含個人資料與 API Key。
+- 資料存放在使用者自己的瀏覽器（localStorage）；「資料同步」分頁可匯出／匯入 JSON 備份。Supabase 已預設帶入公開專案（Project URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列 id=main 資料，勿上傳含個資名冊），可改填自有專案儲存覆蓋，清除設定後回復公開預設。起始名冊空白、不含個人資料。
 - Android APK：到本 repo Releases 下載（未簽章 debug 版，安裝需允許未知來源）。
 - 預設勾選為建議範例，實際辦理前請由職業安全衛生室盤點暴露、感染管制室確認。
 
 介面設計方法 unslop — Damir Sokolovsky（CC BY 4.0）https://github.com/heydamir/unslop
 
 - v1.3.0：人員名冊新增職稱欄位（21種常用職稱＋自填、批次/CSV/搜尋篩選/同步全含）。
+- v1.4.4：Supabase 公開預設專案寫入公版（首次自動帶入、可更換、清除回復預設，頁面警示任何人可讀寫同一列）。
 - v1.4.3：強制更新機制（SW updateViaCache none、controllerchange 自動重載、版號顯示於資料同步頁）。
 - v1.4.2：Supabase 連線修復（key/URL 貼上自動去除空白換行、Service Worker 不再攔截跨域 API、錯誤訊息顯示實際原因）。
 - v1.4.1：檢查頻率可修正（全域六項設定、感管／供膳可不納入到期推算、重置法定預設 5/3/1/1/1/1 年、個人頻率覆寫、批次「每2年」與 CSV 個人頻率欄、同步包 version 4）。

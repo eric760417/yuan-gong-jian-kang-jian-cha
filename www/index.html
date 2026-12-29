@@ -339,7 +339,7 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.3</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.4</div>
   <h1>員工健康檢查<br>職類對照表</h1>
   <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋感染管制加作＋食安供膳</b>勾選對照，附科室單位建議、<b>人員名冊健檢追蹤</b>、特殊作業暴露清冊與感管加作清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點、感染管制室確認後，才是院方規定。</p>
   <div class="stamp">待確認</div>
@@ -697,8 +697,8 @@ body.print-mode .mobile-list{display:none!important}
 
 <!-- ============ 資料同步 ============ -->
 <section id="tab-sync" hidden>
-  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.4.3</span></h2>
-  <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋感管加作清冊＋人員名冊＋檢查頻率設定</b>全包。未設定 Supabase 時資料只存本機瀏覽器；設定後以手動上傳／下載與雲端交換，避免覆蓋他人剛改的內容，衝突時會以時間新舊提示確認。</p>
+  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.4.4</span></h2>
+  <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋感管加作清冊＋人員名冊＋檢查頻率設定</b>全包。Supabase 已預設帶入公開專案（見下方警示），也可改填自有專案；以手動上傳／下載與雲端交換，避免覆蓋他人剛改的內容，衝突時會以時間新舊提示確認。</p>
 
   <div class="sync-strip" aria-label="同步狀態">
     <div><div class="k">同步狀態</div><div class="v plain" id="sync-state">本機模式</div></div>
@@ -725,7 +725,7 @@ body.print-mode .mobile-list{display:none!important}
 
     <div class="panel">
       <h3><span class="no">B</span>Supabase 雲端同步</h3>
-      <p>填入貴院自己的 Supabase 專案 <b>Project URL</b> 與 <b>anon public key</b>，設定只存本機瀏覽器。手機、電腦、APK 填同一組設定，即共用雲端同一份資料（表 <b>jiankang_state</b>、單列 <b>id = main</b>）。</p>
+      <p>已預設帶入公開 Supabase 專案的 <b>Project URL</b> 與 <b>anon public key</b>，首次開啟即可連線測試／上傳／下載；也可改填貴院自己的專案後按「儲存設定」覆蓋（自訂設定只存本機瀏覽器）。按「清除設定」會刪除自訂設定並<b>回復公開預設</b>（不是空白）。手機、電腦、APK 使用同一組設定，即共用雲端同一份資料（表 <b>jiankang_state</b>、單列 <b>id = main</b>）。</p>
       <div class="field">
         <label for="sb-url">Project URL</label>
         <input type="url" id="sb-url" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
@@ -748,7 +748,7 @@ body.print-mode .mobile-list{display:none!important}
       </div>
       <div class="preview" id="sync-conflict" hidden></div>
       <div class="msg" id="sync-msg" role="status" aria-live="polite" hidden></div>
-      <div class="warn-note"><b>金鑰安全：</b>本頁只收 anon public key，拒絕 service_role key 與密碼。依下方 SQL 的存取政策，拿到 anon key 的人即可讀寫這份資料，請只在院內可信人員間分享設定，勿公開貼出。同步包含人員名冊（姓名、員編、科室、職稱、健檢日期、個人頻率覆寫）與檢查頻率設定，不含身分證字號與檢查結果數值；名冊屬個資，分享設定前請先評估，清冊備註也不要登錄個人健康檢查結果。</div>
+      <div class="warn-note"><b>公開預設專案警示：</b>預設 Project URL 與 anon public key 已寫入公版，任何人開啟本頁都能使用，依存取政策<b>任何人可讀寫雲端同一列（id = main）資料</b>，上傳會覆蓋他人資料、下載可能取得他人上傳內容。請勿把含個資的人員名冊上傳到公開預設專案；正式使用請改填貴院自己的 Supabase 專案並儲存。本頁只收 anon public key，拒絕 service_role key 與密碼；自有專案的 anon key 請只在院內可信人員間分享，勿公開貼出。同步包含人員名冊（姓名、員編、科室、職稱、健檢日期、個人頻率覆寫）與檢查頻率設定，不含身分證字號與檢查結果數值；名冊屬個資，分享設定前請先評估，清冊備註也不要登錄個人健康檢查結果。</div>
     </div>
   </div>
 
@@ -810,7 +810,7 @@ notify pgrst, 'reload schema';</pre>
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.4.3）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>公版使用說明（v1.4.4）：</b>本頁為靜態公版，起始名冊空白、無個人資料；Supabase 已預設帶入公開專案（URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列資料，勿上傳含個資名冊），可改填自有專案覆蓋、清除設定後回復公開預設。勾選、清冊與人員名冊存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份或手動上傳／下載跨裝置同步。清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
   <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），感管加作須經感染管制室確認，廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
@@ -2381,7 +2381,10 @@ renderInfections();
    + 檢查頻率設定 frequencySettings（同步包 version 4）。
    舊備份無 personnel／frequencySettings 欄位時驗證結果為 null，套用時保留現有。
    Supabase 表 jiankang_state 單列 id='main'，data jsonb 存資料包，updated_at 記時間。
-   設定（Project URL + anon key）只存本機 localStorage，不進備份檔；不收密碼/service_role。 */
+   預設公開專案 URL + anon key 寫入公版（任何人可讀寫同一列）；自訂設定存本機 localStorage 覆蓋預設，
+   清除自訂設定後回復預設；設定不進備份檔；不收密碼/service_role。 */
+var DEFAULT_SUPABASE = {url:"https://wxnxexkilbhcetmrtdly.supabase.co", anonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4bnhleGtpbGJoY2V0bXJ0ZGx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NzI3ODcsImV4cCI6MjExNDA0ODc4N30.xoCzMNsjoBv-VATkClIJ0DrNQCmUEuvyzbY9PQtISPc"};
+function isDefaultSettings(s){ return !!s && s.url === DEFAULT_SUPABASE.url && s.anonKey === DEFAULT_SUPABASE.anonKey; }
 var PKG_APP = "employee-health-examination";
 var checkedCloudAt = null;   /* 最近一次向雲端查到的 updated_at（顯示用，不覆蓋同步基準） */
 var cloudCheckState = "";    /* "" | checking | ok | error */
@@ -2587,13 +2590,14 @@ function rosterCountCell(personnelArr){
 function loadSettings(){
   var s = load(LS.supabase, null);
   if (s && typeof s.url === "string" && typeof s.anonKey === "string" && s.url && s.anonKey) return s;
-  return null;
+  return {url:DEFAULT_SUPABASE.url, anonKey:DEFAULT_SUPABASE.anonKey};
 }
 function renderSyncStatus(){
   var m = syncMetaLoad();
   var settings = loadSettings();
   var state;
   if (!settings) state = "本機模式（未設定雲端）";
+  else if (isDefaultSettings(settings) && cloudCheckState !== "checking" && cloudCheckState !== "error" && !m.dirty && !m.lastSyncAt) state = "公開預設專案（可更換）";
   else if (cloudCheckState === "checking") state = "已設定，檢查雲端中…";
   else if (cloudCheckState === "error") state = "已設定，雲端連線失敗";
   else if (m.dirty) state = "有未上傳變更";
@@ -2611,7 +2615,9 @@ function renderSyncStatus(){
   document.getElementById("backup-counts").innerHTML =
     "目前資料：" + countsHtml(checks, exposures, infections, personnel, frequencySettings);
   document.getElementById("sync-notice").innerHTML = settings
-    ? "資料存本機＋<b>Supabase 雲端同步已設定</b>"
+    ? (isDefaultSettings(settings)
+        ? "資料存本機＋<b>Supabase 公開預設專案</b>（任何人可讀寫同一列，勿上傳個資；可改填自有專案）"
+        : "資料存本機＋<b>Supabase 雲端同步已設定（自訂專案）</b>")
     : "資料預設存<b>本機瀏覽器</b>";
 }
 
@@ -2767,7 +2773,7 @@ document.getElementById("btn-sb-save").addEventListener("click", function(){
   }
   document.getElementById("sb-url").value = v.settings.url;
   renderSyncStatus();
-  setMsg("sync-msg", "ok", "<b>設定已儲存於本機瀏覽器</b>。下一步按「連線測試」確認，再上傳或下載。");
+  setMsg("sync-msg", "ok", isDefaultSettings(v.settings) ? "<b>已儲存公開預設專案</b>。提醒：任何人可讀寫雲端同一列資料，勿上傳含個資名冊；下一步按「連線測試」確認。" : "<b>自訂設定已儲存於本機瀏覽器</b>，已覆蓋公開預設。下一步按「連線測試」確認，再上傳或下載。");
 });
 document.getElementById("btn-sb-clear").addEventListener("click", function(){
   var btn = this;
@@ -2782,14 +2788,14 @@ document.getElementById("btn-sb-clear").addEventListener("click", function(){
   clearTimeout(clearTimer); clearArmed = false;
   btn.textContent = "清除設定";
   try{ localStorage.removeItem(LS.supabase); }catch(e){}
-  document.getElementById("sb-url").value = "";
-  document.getElementById("sb-key").value = "";
+  document.getElementById("sb-url").value = DEFAULT_SUPABASE.url;
+  document.getElementById("sb-key").value = DEFAULT_SUPABASE.anonKey;
   var m = syncMetaLoad();
   m.cloudUpdatedAt = null; m.lastSyncAt = null; m.lastDirection = "";
   syncMetaSave(m);
   checkedCloudAt = null; cloudCheckState = "";
   renderSyncStatus();
-  setMsg("sync-msg", "warn", "<b>設定已清除</b>，回到本機模式；本機資料與雲端資料都不受影響。");
+  setMsg("sync-msg", "warn", "<b>自訂設定已清除，已回復公開預設專案</b>（不是空白／本機模式）；任何人可讀寫雲端同一列資料。本機資料與雲端資料都不受影響。");
 });
 
 /* ---------- Supabase REST ---------- */
@@ -3064,10 +3070,8 @@ document.getElementById("btn-sql-copy").addEventListener("click", function(){
 /* ---------- 初始化 ---------- */
 (function initSync(){
   var s = loadSettings();
-  if (s){
-    document.getElementById("sb-url").value = s.url;
-    document.getElementById("sb-key").value = s.anonKey;
-  }
+  document.getElementById("sb-url").value = s.url;
+  document.getElementById("sb-key").value = s.anonKey;
   renderSyncStatus();
   SYNC_SUPPRESS = false;
   if (!s) return;
@@ -3090,5 +3094,5 @@ document.getElementById("btn-sql-copy").addEventListener("click", function(){
     });
 })();
 </script>
-<script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('sw-reloaded')){sessionStorage.setItem('sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1.4.3',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}</script></body>
+<script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('sw-reloaded')){sessionStorage.setItem('sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1.4.4',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}</script></body>
 </html>
