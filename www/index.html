@@ -339,13 +339,13 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.4</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.5.0</div>
   <h1>員工健康檢查<br>職類對照表</h1>
-  <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋感染管制加作＋食安供膳</b>勾選對照，附科室單位建議、<b>人員名冊健檢追蹤</b>、特殊作業暴露清冊與感管加作清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點、感染管制室確認後，才是院方規定。</p>
+  <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋食安供膳＋手動新增項目</b>勾選對照，附科室單位建議、<b>AI 主動判斷</b>、<b>人員名冊健檢追蹤（依年齡自動推算）</b>與特殊作業暴露清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點後，才是院方規定。</p>
   <div class="stamp">待確認</div>
   <div class="notice">
     <span id="sync-notice">資料預設存<b>本機瀏覽器</b></span>
-    <span>可<b>JSON 備份</b>或 <b>Supabase 同步</b>（見「資料同步」分頁）</span>
+    <span><b>即時同步已開啟</b>：開啟自動下載、變更自動上傳、每 10 秒自動更新</span>
     <span>法規查證：2026-12-28</span>
   </div>
 </header>
@@ -355,7 +355,7 @@ body.print-mode .mobile-list{display:none!important}
   <button role="tab" aria-selected="false" data-tab="dept">科室單位 <span class="cnt">52</span></button>
   <button role="tab" aria-selected="false" data-tab="roster">人員名冊 <span class="cnt" id="cnt-roster">0</span></button>
   <button role="tab" aria-selected="false" data-tab="exposure">特殊暴露清冊 <span class="cnt" id="cnt-exp">0</span></button>
-  <button role="tab" aria-selected="false" data-tab="infection">感管加作清冊 <span class="cnt" id="cnt-inf">7</span></button>
+  <button role="tab" aria-selected="false" data-tab="custom">手動新增項目 <span class="cnt" id="cnt-custom">0</span></button>
   <button role="tab" aria-selected="false" data-tab="sync">資料同步</button>
 </nav>
 
@@ -401,13 +401,14 @@ body.print-mode .mobile-list{display:none!important}
     <span class="saved" id="saved-matrix"></span>
   </div>
   <div class="suggest" id="suggest" hidden></div>
+  <div class="suggest" id="ai-suggest" hidden></div>
 
   <div class="cat-chips" id="cat-chips" role="group" aria-label="選擇職類"></div>
   <div class="matrix-box">
     <table class="matrix" id="matrix-table" aria-label="員工健康檢查職類對照表"></table>
     <div class="mobile-list" id="mobile-list"></div>
   </div>
-  <p class="sub" style="margin-top:14px">勾選即存本機瀏覽器；設定 Supabase 後到「資料同步」分頁上傳，即可跨裝置共用。法定一般項目依勞工健康保護規則附表（一般體格及健康檢查項目）；特殊加作依特別危害健康作業類別；感管加作參照疾病管制署 114 年 7 月 24 日醫療照護人員疫苗接種建議，至少含 B 型肝炎、流感、MMR，仍待感染管制室確認。</p>
+  <p class="sub" style="margin-top:14px">勾選即存本機並即時同步至雲端（自動上傳／下載，不需手動）。法定一般項目依勞工健康保護規則附表；特殊加作依特別危害健康作業類別；院方自訂項目到「手動新增項目」分頁新增。</p>
 </section>
 
 <!-- ============ 科室 ============ -->
@@ -429,11 +430,11 @@ body.print-mode .mobile-list{display:none!important}
 <!-- ============ 人員名冊 ============ -->
 <section id="tab-roster" hidden>
   <h2>人員名冊與健檢追蹤</h2>
-  <p class="sub">鍵入或批次貼上各科室人員，追蹤並修正人員狀況：科室（52 科室單位下拉）、七職類、職稱（主任、護理長等常用下拉或自填）、狀態（在職／調科／離職／留停）、上次健檢日期與下次到期。<b>檢查頻率可修正</b>：下方全域設定可改一般三段年齡、特殊、感管、供膳的年數（可重置法定預設），每位人員也可覆寫個人頻率；到期取適用軌道中最短週期，即時重算。應檢項目依職類對照表勾選與特殊作業／感管／供膳標記自動帶入，標記可逐人修正。<b>個資提醒：本名冊不存身分證字號</b>（員編欄會擋下身分證格式），也不存檢查結果；出生年僅供頻率推算，可留空（以 40–65 歲頻率估算）。名冊與頻率設定納入 JSON 備份與 Supabase 同步包，分享同步設定前請先評估。</p>
+  <p class="sub">鍵入或批次貼上各科室人員，追蹤並修正人員狀況：科室（52 科室單位下拉）、七職類、職稱（主任、護理長等常用下拉或自填）、狀態（在職／調科／離職／留停）、上次健檢日期與下次到期。<b>檢查頻率可修正</b>：下方全域設定可改一般三段年齡、特殊、供膳的年數（可重置法定預設），每位人員也可覆寫個人頻率；到期取適用軌道中最短週期，即時重算。應檢項目依職類對照表勾選（含手動新增項目）與特殊作業／供膳標記自動帶入，標記可逐人修正。<b>個資提醒：本名冊不存身分證字號</b>（員編欄會擋下身分證格式），也不存檢查結果；出生年僅供頻率推算，可留空（以 40–65 歲頻率估算）。名冊與頻率設定納入 JSON 備份與 Supabase 同步包，分享同步設定前請先評估。</p>
 
   <form class="reg" id="freq-form">
     <h3>檢查頻率設定（全域）<span class="freq-dirty" id="freq-dirty" hidden>未儲存，下方到期已依草稿即時預覽重算</span></h3>
-    <p class="sub" style="margin-bottom:12px">法定預設：一般未滿 40 歲每 5 年、40–65 歲每 3 年、65 歲以上每年、特殊健康檢查每年、感管加作每年、供膳檢查每年。院方做法不同時可改年數；感管／供膳可選「不納入到期推算」。每位人員另可在編輯表單覆寫個人頻率，覆寫優先於全域設定。</p>
+    <p class="sub" style="margin-bottom:12px">法定預設：一般未滿 40 歲每 5 年、40–65 歲每 3 年、65 歲以上每年、特殊健康檢查每年、供膳檢查每年。院方做法不同時可改年數；供膳可選「不納入到期推算」。每位人員另可在編輯表單覆寫個人頻率，覆寫優先於全域設定。</p>
     <div class="freq-grid" id="freq-grid"></div>
     <div class="form-acts">
       <button class="btn" type="button" id="btn-freq-save" disabled>儲存頻率設定</button>
@@ -515,7 +516,6 @@ body.print-mode .mobile-list{display:none!important}
         <label>追蹤標記（依職類／科室自動帶入，可修正）</label>
         <div class="flag-row">
           <label><input type="checkbox" class="sq" id="person-flag-special" aria-label="特殊作業"><span id="flag-label-special">特殊作業（每年健檢）</span></label>
-          <label><input type="checkbox" class="sq" id="person-flag-infection" aria-label="感管加作"><span id="flag-label-infection">感管加作（每年）</span></label>
           <label><input type="checkbox" class="sq" id="person-flag-food" aria-label="供膳檢查"><span id="flag-label-food">供膳檢查（每年）</span></label>
         </div>
         <p class="req-note" id="person-req-note"></p>
@@ -534,7 +534,7 @@ body.print-mode .mobile-list{display:none!important}
 
   <form class="reg" id="roster-import-form">
     <h3>批次貼上匯入／CSV 匯入</h3>
-    <p class="sub" style="margin-bottom:12px">從 Excel 複製貼上，一列一人，欄位以 Tab、逗號或空白分隔，順序不限，例：「王小明　護理科　護理　護理長　A0123　2020-01-15」。科室、職類、常用職稱（主任、護理長等）、狀態、日期會自動辨識，第二個日期視為上次健檢日期；可加「特殊／感管／供膳」標記，未加則依職類科室自動帶入；可加「每2年」設定個人頻率覆寫，未加則依全域設定。CSV 表頭「個人頻率（年）」也會對應。也可匯入本頁匯出的 CSV（依表頭對應）。匯入前先預覽，重複者（員編或姓名＋科室相同）自動略過。請勿貼上身分證字號。</p>
+    <p class="sub" style="margin-bottom:12px">從 Excel 複製貼上，一列一人，欄位以 Tab、逗號或空白分隔，順序不限，例：「王小明　護理科　護理　護理長　A0123　2020-01-15」。科室、職類、常用職稱（主任、護理長等）、狀態、日期會自動辨識，第二個日期視為上次健檢日期；可加「特殊／供膳」標記，未加則依職類科室自動帶入；可加「每2年」設定個人頻率覆寫，未加則依全域設定。CSV 表頭「個人頻率（年）」也會對應。也可匯入本頁匯出的 CSV（依表頭對應）。匯入前先預覽，重複者（員編或姓名＋科室相同）自動略過。請勿貼上身分證字號。</p>
     <div class="field">
       <label for="roster-paste">貼上名冊（每列一人）</label>
       <textarea class="paste" id="roster-paste" placeholder="王小明&#9;護理科&#9;護理&#9;護理長&#9;A0123&#9;2020-01-15"></textarea>
@@ -659,46 +659,28 @@ body.print-mode .mobile-list{display:none!important}
   <div id="exp-list"></div>
 </section>
 
-<!-- ============ 感管清冊 ============ -->
-<section id="tab-infection" hidden>
-  <h2>感染管制加作清冊</h2>
-  <p class="sub">由感染管制室確認醫療照護人員的免疫及疫苗管理需求。參照疾病管制署 114 年 7 月 24 日建議，至少含 B 型肝炎、流感、MMR；下表 7 項全標「待感管室確認」，需求等級與確認狀態可直接調整。</p>
-  <div class="toolbar" style="margin-top:0">
-    <button class="btn ghost" id="btn-csv-inf" type="button">匯出清冊 CSV</button>
-    <span class="saved" id="saved-inf"></span>
-  </div>
-  <div id="inf-list"></div>
-
-  <form class="reg" id="inf-form" style="margin-top:18px">
-    <h3>新增感管加作項目</h3>
+<!-- ============ 手動新增項目 ============ -->
+<section id="tab-custom" hidden>
+  <h2>手動新增項目</h2>
+  <p class="sub">院方自訂檢查項目：填名稱、分類、頻率與適用職類後新增，即帶入職類對照表與人員應檢項目，並納入到期推算（依適用職類勾選者，以該項目頻率為一軌）。</p>
+  <form class="reg" id="custom-form">
+    <h3>新增自訂項目</h3>
     <div class="form-grid">
-      <div class="field">
-        <label for="inf-name">項目名稱</label>
-        <input type="text" id="inf-name" required placeholder="例：百日咳疫苗追加">
-      </div>
-      <div class="field">
-        <label for="inf-target">適用對象</label>
-        <input type="text" id="inf-target" placeholder="例：醫療照護人員全體">
-      </div>
-      <div class="field">
-        <label for="inf-level">需求等級</label>
-        <select id="inf-level"><option>必要</option><option selected>建議</option><option>評估中</option></select>
-      </div>
-      <div class="field wide">
-        <label for="inf-note">備註</label>
-        <input type="text" id="inf-note" placeholder="依據、時程、紀錄方式…">
-      </div>
+      <div class="field"><label for="custom-name">項目名稱 *</label><input type="text" id="custom-name" required placeholder="例：肺功能檢查"></div>
+      <div class="field"><label for="custom-cat">分類</label><select id="custom-cat"><option>院方自訂</option><option>法定一般</option><option>特殊加作</option><option>食安供膳</option></select></div>
+      <div class="field"><label for="custom-freq">檢查頻率</label><select id="custom-freq"><option value="1">每年</option><option value="2">每 2 年</option><option value="3">每 3 年</option><option value="5">每 5 年</option></select></div>
+      <div class="field wide"><label>適用職類（預設勾選）</label><div class="flag-row" id="custom-cats"></div></div>
+      <div class="field wide"><label for="custom-note">備註</label><input type="text" id="custom-note" placeholder="依據、辦理方式…"></div>
     </div>
-    <div class="form-acts">
-      <button class="btn" type="submit">新增項目</button>
-    </div>
+    <div class="form-acts"><button class="btn" type="submit">新增項目</button><span class="saved" id="saved-custom"></span></div>
   </form>
+  <div id="custom-list" style="margin-top:18px"></div>
 </section>
 
 <!-- ============ 資料同步 ============ -->
 <section id="tab-sync" hidden>
-  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.4.4</span></h2>
-  <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋感管加作清冊＋人員名冊＋檢查頻率設定</b>全包。Supabase 已預設帶入公開專案（見下方警示），也可改填自有專案；以手動上傳／下載與雲端交換，避免覆蓋他人剛改的內容，衝突時會以時間新舊提示確認。</p>
+  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.5.0</span></h2>
+  <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋手動新增項目＋人員名冊＋檢查頻率設定</b>全包。<b>即時同步</b>：開啟自動下載、變更自動上傳（800ms 防抖）、每 10 秒自動更新、回到前景或恢復連線立即更新，不需手動上傳／下載；衝突以最新時間為準。Supabase 已預設帶入公開專案（見下方警示），也可改填自有專案。</p>
 
   <div class="sync-strip" aria-label="同步狀態">
     <div><div class="k">同步狀態</div><div class="v plain" id="sync-state">本機模式</div></div>
@@ -725,7 +707,7 @@ body.print-mode .mobile-list{display:none!important}
 
     <div class="panel">
       <h3><span class="no">B</span>Supabase 雲端同步</h3>
-      <p>已預設帶入公開 Supabase 專案的 <b>Project URL</b> 與 <b>anon public key</b>，首次開啟即可連線測試／上傳／下載；也可改填貴院自己的專案後按「儲存設定」覆蓋（自訂設定只存本機瀏覽器）。按「清除設定」會刪除自訂設定並<b>回復公開預設</b>（不是空白）。手機、電腦、APK 使用同一組設定，即共用雲端同一份資料（表 <b>jiankang_state</b>、單列 <b>id = main</b>）。</p>
+      <p>已預設帶入公開 Supabase 專案的 <b>Project URL</b> 與 <b>anon public key</b>，首次開啟即自動同步；也可改填貴院自己的專案後按「儲存設定」覆蓋（自訂設定只存本機瀏覽器）。按「清除設定」會刪除自訂設定並<b>回復公開預設</b>（不是空白）。手機、電腦、APK 使用同一組設定，即共用雲端同一份資料（表 <b>jiankang_state</b>、單列 <b>id = main</b>）。</p>
       <div class="field">
         <label for="sb-url">Project URL</label>
         <input type="url" id="sb-url" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
@@ -743,8 +725,8 @@ body.print-mode .mobile-list{display:none!important}
         <button class="btn danger" type="button" id="btn-sb-clear">清除設定</button>
       </div>
       <div class="form-acts">
-        <button class="btn" type="button" id="btn-sb-upload">上傳至雲端</button>
-        <button class="btn ghost" type="button" id="btn-sb-download">從雲端下載</button>
+        <button class="btn" type="button" id="btn-sb-upload">立即上傳</button>
+        <button class="btn ghost" type="button" id="btn-sb-download">立即下載</button>
       </div>
       <div class="preview" id="sync-conflict" hidden></div>
       <div class="msg" id="sync-msg" role="status" aria-live="polite" hidden></div>
@@ -758,8 +740,8 @@ body.print-mode .mobile-list{display:none!important}
       <li>到 <b>supabase.com</b> 註冊並建立一個專案（免費方案即可），記下專案密碼由管理者保管——<b>不要填進本頁</b>。</li>
       <li>左側選單 <b>SQL Editor</b> → New query，貼上下方 SQL 後按 <b>Run</b>，建立資料表 <b>jiankang_state</b> 與存取政策。</li>
       <li>左側選單 <b>Project Settings → API</b>，複製 <b>Project URL</b> 與 <b>anon public</b> key。</li>
-      <li>回到本頁上方填入兩項 → <b>儲存設定</b> → <b>連線測試</b> → <b>上傳至雲端</b>，建立雲端第一份資料。</li>
-      <li>其他裝置開啟本頁，填入同一組 URL 與 anon key，儲存後按<b>從雲端下載</b>即可。</li>
+      <li>回到本頁上方填入兩項 → <b>儲存設定</b>，即自動上傳建立雲端第一份資料。</li>
+      <li>其他裝置開啟本頁，填入同一組 URL 與 anon key，儲存後即自動下載同步。</li>
     </ol>
     <pre class="sql" id="sb-sql">create table if not exists public.jiankang_state (
   id text primary key,
@@ -810,8 +792,8 @@ notify pgrst, 'reload schema';</pre>
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.4.4）：</b>本頁為靜態公版，起始名冊空白、無個人資料；Supabase 已預設帶入公開專案（URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列資料，勿上傳含個資名冊），可改填自有專案覆蓋、清除設定後回復公開預設。勾選、清冊與人員名冊存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份或手動上傳／下載跨裝置同步。清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
-  <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），感管加作須經感染管制室確認，廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
+  <p><b>公版使用說明（v1.5.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料；Supabase 已預設帶入公開專案（URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列資料，勿上傳含個資名冊），可改填自有專案覆蓋、清除設定後回復公開預設。勾選、清冊與人員名冊存放在使用者自己的瀏覽器（localStorage），即時同步跨裝置共用，也可匯出 JSON 備份。清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
 </footer>
@@ -841,7 +823,7 @@ var SECTIONS = [
     {id:"g04", name:"聽力", note:"一般聽力檢查；噪音作業另作聽力圖（見特殊加作）", def:ALL},
     {id:"g05", name:"血壓", def:ALL},
     {id:"g06", name:"理學檢查", def:ALL},
-    {id:"g07", name:"胸部 X 光（大片）", note:"與感管／供膳胸部 X 光可共用，不必重拍", def:ALL},
+    {id:"g07", name:"胸部 X 光（大片）", note:"與供膳胸部 X 光可共用，不必重拍", def:ALL},
     {id:"g08", name:"尿蛋白", def:ALL},
     {id:"g09", name:"尿潛血", def:ALL},
     {id:"g10", name:"血色素", def:ALL},
@@ -867,17 +849,6 @@ var SECTIONS = [
     {id:"s10", name:"二甲苯作業", badge:"117 年預留", note:"民國 117 年（2028）1 月 1 日起新增；檢驗科先預留欄位", def:[]},
     {id:"s11", name:"甲苯作業", badge:"117 年預留", note:"民國 117 年（2028）1 月 1 日起新增；檢驗科先預留欄位", def:[]},
     {id:"s12", name:"苯乙烯作業", badge:"117 年預留", note:"民國 117 年（2028）1 月 1 日起新增；檢驗科先預留欄位", def:[]}
-   ]},
-  {id:"infection", title:"感染管制加作（7 項）",
-   desc:"疾管署 114/7/24 建議，至少 B 肝、流感、MMR；全項待感管室確認",
-   items:[
-    {id:"i01", name:"B 型肝炎（抗原／抗體，必要時疫苗）", badge:"待感管確認", def:MED},
-    {id:"i02", name:"流感疫苗", badge:"待感管確認", def:MED},
-    {id:"i03", name:"MMR（麻疹、腮腺炎、德國麻疹）", badge:"待感管確認", def:MED},
-    {id:"i04", name:"水痘（抗體／疫苗）", badge:"待感管確認", def:MED},
-    {id:"i05", name:"Tdap（破傷風、白喉、百日咳）", badge:"待感管確認", def:MED},
-    {id:"i06", name:"新冠疫苗", badge:"待感管確認", note:"依疾管署當年度建議辦理", def:MED},
-    {id:"i07", name:"胸部 X 光（員工保健）", badge:"待感管確認", note:"與法定一般胸部 X 光可共用，不必重拍", def:MED}
    ]},
   {id:"food", title:"食安供膳檢查（4 項）",
    desc:"食品安全法規，與職安一般檢查分別辦理；預設僅廚房",
@@ -905,16 +876,16 @@ var DEPT_EX = {
   "機電室":["engineering","工務","噪音聽力圖範例（鍋爐房）；高溫、粉塵、鉛須監測或作業事實才勾。"],
   "營養科":["kitchen","廚房（供膳）","雙法規：職安一般檢查＋食安供膳檢查（A 肝抗體、傷寒糞便、手部檢查）分別辦理，胸部 X 光共用。"],
   "護理科":["nursing","護理","護理不是特殊作業類別，依所屬單位暴露判定（手術室甲醛、影像／核醫／放腫／心導管游離輻射為範例）。"],
-  "感染管制室":["nursing","護理／感管確認","感管加作清冊由感染管制室確認：B 肝、流感、MMR 至少三項，餘待確認。"],
+  "感染管制室":["nursing","護理","臨床單位依實際暴露判定特殊加作。"],
   "職業安全衛生室":["admin","行政／職安盤點","特殊暴露清冊由職業安全衛生室盤點實際暴露，作為特殊加作勾選依據。"],
-  "藥劑科":["","醫療職類（感管加作）","依藥品調配實際暴露評估特殊加作；感管加作比照醫療職類待感管室確認。"],
+  "藥劑科":["","醫療職類","依藥品調配實際暴露評估特殊加作。"],
   "麻醉科":["nursing","護理（依單位）","手術室單位屬甲醛作業範例，依實際暴露勾特殊加作。"],
   "心臟科":["nursing","護理（依單位）","心導管單位屬游離輻射範例，依實際暴露勾特殊加作。"]
 };
 function deptSuggest(group, name){
   if (DEPT_EX[name]) return DEPT_EX[name];
-  if (group === "行政") return ["admin","行政","法定一般項目為主；感管加作預設不勾，待感管室確認。"];
-  return ["nursing","護理（依單位）","臨床單位：法定一般＋感管加作；特殊加作依單位實際暴露判定。"];
+  if (group === "行政") return ["admin","行政","法定一般項目為主。"];
+  return ["nursing","護理（依單位）","臨床單位：法定一般項目；特殊加作依單位實際暴露判定。"];
 }
 var DEPTS = [];
 DEPT_GROUPS.forEach(function(g){
@@ -947,7 +918,7 @@ var INF_SEED = [
 
 /* ================= 儲存 ================= */
 var LS = {checks:"eh-matrix-checks-v1", exp:"eh-exposure-v1", inf:"eh-infection-v1",
-          roster:"eh-roster-v1", freq:"eh-frequency-v1",
+          roster:"eh-roster-v1", freq:"eh-frequency-v1", custom:"eh-custom-items-v1",
           meta:"eh-sync-meta-v1", supabase:"eh-supabase-settings-v1"};
 /* 同步中繼資料：本機修改時間／雲端時間／未上傳旗標。初始載入與套用雲端、匯入資料時抑制標記。 */
 var SYNC_SUPPRESS = true;
@@ -965,6 +936,7 @@ function touchLocalData(){
   m.dirty = true;
   syncMetaSave(m);
   if (typeof renderSyncStatus === "function") renderSyncStatus();
+  if (typeof window.__scheduleAutoUpload === "function") window.__scheduleAutoUpload();
 }
 function load(key, fallback){
   try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -972,7 +944,7 @@ function load(key, fallback){
 }
 function save(key, val, elId){
   try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
-  if (key === LS.checks || key === LS.exp || key === LS.inf || key === LS.roster || key === LS.freq) touchLocalData();
+  if (key === LS.checks || key === LS.exp || key === LS.inf || key === LS.roster || key === LS.freq || key === LS.custom) touchLocalData();
   if (elId){
     var el = document.getElementById(elId);
     if (el){
@@ -1002,7 +974,17 @@ function downloadCSV(filename, rows){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
 }
 
+/* ================= 手動新增項目 ================= */
+var customItems = load(LS.custom, []);
+if (!Array.isArray(customItems)) customItems = [];
+function syncCustomSection(){
+  SECTIONS = SECTIONS.filter(function(sec){ return sec.id !== "custom"; });
+  if (customItems.length) SECTIONS.push({id:"custom", title:"手動新增項目（" + customItems.length + " 項）",
+    desc:"院方自訂項目，依適用職類勾選並納入到期推算",
+    items: customItems.map(function(x){ return {id:x.id, name:x.name, note:(x.category||"院方自訂") + "・" + (x.frequency===1?"每年":"每 "+x.frequency+" 年") + (x.note?"・"+x.note:""), def:x.cats||[]}; })});
+}
 /* ================= 對照表狀態 ================= */
+syncCustomSection();
 function defaultChecks(){
   var out = {};
   SECTIONS.forEach(function(sec){
@@ -1130,7 +1112,7 @@ function showDeptSuggest(name){
     (d.cat ? " 對照表已標示「" + esc(CATS.filter(function(c){return c.key===d.cat;})[0].name) + "」欄。" : "");
   renderMatrix();
 }
-document.getElementById("dept-select").addEventListener("change", function(e){
+document.getElementById("dept-select").addEventListener("change", function(e){ aiSuggestDept(e.target.value);
   showDeptSuggest(e.target.value);
 });
 
@@ -1168,6 +1150,41 @@ document.getElementById("btn-csv-matrix").addEventListener("click", function(){
 <script>
 "use strict";
 /* ================= 分頁 ================= */
+/* AI 主動判斷：裝置端優先，無則規則建議並明示來源 */
+function aiRuleSuggest(name){
+  var d = DEPTS.filter(function(x){ return x.name === name; })[0];
+  var special = "";
+  if (/放射|核醫|心臟/.test(name)) special = "游離輻射";
+  else if (/病理|手術|麻醉/.test(name)) special = "甲醛作業";
+  else if (/機電|工務/.test(name)) special = "噪音聽力圖";
+  else if (/檢驗/.test(name)) special = "二甲苯／甲苯／苯乙烯（117 年預留）";
+  return {cat: d ? d.cat : "", catLabel: d ? d.catLabel : "", special: special,
+          freq: special ? "特殊健康檢查每年" : "依年齡：未滿40每5年、40–65每3年、65以上每年"};
+}
+function aiSuggestDept(name){
+  var box = document.getElementById("ai-suggest");
+  if (!name){ box.hidden = true; return; }
+  var r = aiRuleSuggest(name);
+  function show(source, extra){
+    box.hidden = false;
+    box.innerHTML = "<b>AI 主動判斷（" + esc(source) + "）</b>：" + esc(name) +
+      " 建議職類 <b>" + esc(r.catLabel || "依實際業務") + "</b>" +
+      (r.special ? "，特殊加作 <b>" + esc(r.special) + "</b>" : "，特殊加作依實際暴露判定") +
+      "；頻率 " + esc(r.freq) + "。" + (extra ? " " + esc(extra) : "") +
+      (r.cat ? " <button type='button' class='btn small' id='ai-apply'>一鍵套用職類欄</button>" : "");
+    var b = document.getElementById("ai-apply");
+    if (b) b.addEventListener("click", function(){ highlightCat = r.cat; mobileCat = r.cat; renderMatrix(); renderMobile(); });
+  }
+  show("規則建議，裝置端 AI 偵測中…");
+  var LM = window.LanguageModel || (window.ai && window.ai.languageModel);
+  if (!LM || !LM.create){ show("規則建議（此裝置無裝置端 AI）"); return; }
+  Promise.resolve(LM.availability ? LM.availability() : "available").then(function(av){
+    if (av === "unavailable" || av === "no"){ show("規則建議（裝置端 AI 不可用）"); return null; }
+    return LM.create().then(function(sess){
+      return sess.prompt("醫院科室「" + name + "」員工健康檢查：用一句話建議職類與特殊危害暴露，沒有就說依實際暴露。");
+    }).then(function(txt){ show("手機裝置端 AI", String(txt||"").slice(0,200)); });
+  }).catch(function(){ show("規則建議（裝置端 AI 判斷失敗）"); });
+}
 function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(function(b){
     b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false");
@@ -1191,7 +1208,7 @@ personnel.forEach(function(p){
   if (!(typeof p.intervalYears === "number" && Number.isInteger(p.intervalYears) &&
         p.intervalYears >= 1 && p.intervalYears <= 10)) p.intervalYears = null;
 });
-/* 檢查頻率全域設定（年）；感管／供膳 0 表示不納入到期推算。
+/* 檢查頻率全域設定（年）；供膳 0 表示不納入到期推算。
    法定預設 5/3/1/1/1/1。freqDraft 為未儲存草稿，改動即時預覽重算。 */
 var DEFAULT_FREQUENCY_SETTINGS = {generalUnder40:5, general40To65:3, general65Plus:1,
                                   special:1, infection:1, food:1};
@@ -1456,84 +1473,56 @@ document.getElementById("btn-csv-exp").addEventListener("click", function(){
   downloadCSV("特殊作業暴露清冊.csv", rows);
 });
 
-/* ================= 感管清冊 ================= */
-var infections = load(LS.inf, null);
-if (!infections){
-  infections = INF_SEED.map(function(s){
-    return {id:uid(), name:s.name, target:s.target, level:s.level,
-            status:"待感管室確認", note:s.note};
-  });
-  save(LS.inf, infections);
-}
-function renderInfections(){
-  document.getElementById("cnt-inf").textContent = infections.length;
-  var box = document.getElementById("inf-list");
-  if (!infections.length){
-    box.innerHTML = "<div class='empty'><b>清冊目前空白</b>用下方表單新增感管加作項目。</div>";
-    return;
+/* ================= 手動新增項目 UI（舊感管資料保留相容、不再顯示） ================= */
+var infections = load(LS.inf, []) || [];
+function renderInfections(){ renderCustomItems(); }
+function renderCustomItems(){
+  var cnt = document.getElementById("cnt-custom");
+  if (cnt) cnt.textContent = customItems.length;
+  var catsBox = document.getElementById("custom-cats");
+  if (catsBox && !catsBox.children.length){
+    catsBox.innerHTML = CATS.map(function(c){
+      return "<label><input type='checkbox' class='sq' data-custom-cat='" + c.key + "'><span>" + c.name + "</span></label>";
+    }).join("");
   }
-  var levels = ["必要","建議","評估中"];
-  var statuses = ["待感管室確認","已確認","不適用"];
-  box.innerHTML = "<table class='reg'><thead><tr>" +
-    "<th>項目</th><th>適用對象</th><th>需求等級</th><th>確認狀態</th><th>備註</th><th>操作</th>" +
-    "</tr></thead><tbody>" +
-    infections.map(function(x){
-      function opts(list, cur){
-        return list.map(function(o){
-          return "<option" + (o===cur ? " selected" : "") + ">" + esc(o) + "</option>";
-        }).join("");
-      }
-      return "<tr>" +
-        "<td data-k='項目'><b>" + esc(x.name) + "</b>" +
-          (x.status === "待感管室確認" ? "<span class='badge'>待確認</span>" : "") + "</td>" +
-        "<td data-k='適用對象'>" + esc(x.target || "—") + "</td>" +
-        "<td data-k='需求等級'><select data-inf-level='" + esc(x.id) + "' aria-label='需求等級'>" + opts(levels, x.level) + "</select></td>" +
-        "<td data-k='確認狀態'><select data-inf-status='" + esc(x.id) + "' aria-label='確認狀態'>" + opts(statuses, x.status) + "</select></td>" +
-        "<td data-k='備註'>" + esc(x.note || "—") + "</td>" +
-        "<td data-k='操作'><button type='button' class='btn small danger' data-inf-del='" + esc(x.id) + "'>刪除</button></td>" +
-        "</tr>";
+  var box = document.getElementById("custom-list");
+  if (!box) return;
+  if (!customItems.length){ box.innerHTML = "<div class='empty'><b>尚無手動項目</b>用上方表單新增院方自訂檢查項目。</div>"; return; }
+  box.innerHTML = "<table class='reg'><thead><tr><th>項目</th><th>分類</th><th>頻率</th><th>適用職類</th><th>備註</th><th>操作</th></tr></thead><tbody>" +
+    customItems.map(function(x){
+      var names = (x.cats||[]).map(function(k){ var c=CATS.filter(function(y){return y.key===k;})[0]; return c?c.name:k; }).join("、");
+      return "<tr><td data-k='項目'><b>" + esc(x.name) + "</b></td><td data-k='分類'>" + esc(x.category||"院方自訂") +
+        "</td><td data-k='頻率'>" + (x.frequency===1?"每年":"每 "+x.frequency+" 年") + "</td><td data-k='適用職類'>" + esc(names||"—") +
+        "</td><td data-k='備註'>" + esc(x.note||"—") + "</td><td data-k='操作'><button type='button' class='btn small danger' data-custom-del='" + esc(x.id) + "'>刪除</button></td></tr>";
     }).join("") + "</tbody></table>";
 }
-document.getElementById("inf-list").addEventListener("change", function(e){
-  var lv = e.target.closest("select[data-inf-level]");
-  var st = e.target.closest("select[data-inf-status]");
-  if (lv) infections.forEach(function(x){ if (x.id === lv.dataset.infLevel) x.level = lv.value; });
-  if (st) infections.forEach(function(x){ if (x.id === st.dataset.infStatus) x.status = st.value; });
-  if (lv || st){ save(LS.inf, infections, "saved-inf"); renderInfections(); }
-});
-document.getElementById("inf-list").addEventListener("click", function(e){
-  var del = e.target.closest("button[data-inf-del]");
-  if (!del) return;
-  if (del.dataset.armed){
-    infections = infections.filter(function(x){ return x.id !== del.dataset.infDel; });
-    save(LS.inf, infections, "saved-inf");
-    renderInfections();
-  } else {
-    del.dataset.armed = "1";
-    del.textContent = "確定刪除？";
-    setTimeout(function(){ if (del.isConnected){ delete del.dataset.armed; del.textContent = "刪除"; } }, 4000);
-  }
-});
-document.getElementById("inf-form").addEventListener("submit", function(e){
+document.getElementById("custom-form").addEventListener("submit", function(e){
   e.preventDefault();
-  var name = document.getElementById("inf-name").value.trim();
+  var name = document.getElementById("custom-name").value.trim();
   if (!name) return;
-  infections.push({
-    id: uid(), name: name,
-    target: document.getElementById("inf-target").value.trim() || "醫療照護人員",
-    level: document.getElementById("inf-level").value,
-    status: "待感管室確認",
-    note: document.getElementById("inf-note").value.trim()
-  });
-  save(LS.inf, infections, "saved-inf");
+  var cats = Array.prototype.map.call(document.querySelectorAll("[data-custom-cat]:checked"), function(el){ return el.dataset.customCat; });
+  var item = {id:"custom-" + uid(), name:name, category:document.getElementById("custom-cat").value,
+    frequency:Number(document.getElementById("custom-freq").value)||1, cats:cats,
+    note:document.getElementById("custom-note").value.trim()};
+  customItems.push(item);
+  syncCustomSection();
+  checks[item.id] = {};
+  CATS.forEach(function(c){ checks[item.id][c.key] = cats.indexOf(c.key) >= 0; });
+  save(LS.custom, customItems, "saved-custom");
+  save(LS.checks, checks, "saved-matrix");
   e.target.reset();
-  document.getElementById("inf-level").value = "建議";
-  renderInfections();
+  renderCustomItems(); renderMatrix(); renderMobile(); renderRoster();
 });
-document.getElementById("btn-csv-inf").addEventListener("click", function(){
-  var rows = [["項目","適用對象","需求等級","確認狀態","備註"]];
-  infections.forEach(function(x){ rows.push([x.name,x.target,x.level,x.status,x.note]); });
-  downloadCSV("感染管制加作清冊.csv", rows);
+document.getElementById("custom-list").addEventListener("click", function(e){
+  var del = e.target.closest("button[data-custom-del]");
+  if (!del) return;
+  if (!del.dataset.armed){ del.dataset.armed="1"; del.textContent="確定刪除？"; return; }
+  customItems = customItems.filter(function(x){ return x.id !== del.dataset.customDel; });
+  delete checks[del.dataset.customDel];
+  syncCustomSection();
+  save(LS.custom, customItems, "saved-custom");
+  save(LS.checks, checks, "saved-matrix");
+  renderCustomItems(); renderMatrix(); renderMobile(); renderRoster();
 });
 
 /* ================= 人員名冊 =================
@@ -1545,7 +1534,7 @@ var COMMON_TITLES = ["主任","副主任","護理長","副護理長","組長",
   "醫師","護理師","護士","藥師","檢驗師","放射師","營養師",
   "廚師","技工","工友","行政人員","秘書","專員","科員","辦事員","書記"];
 var TW_ID_RE = /^[A-Za-z][12]\d{8}$/;
-var SECTION_SHORT = {general:"法定一般", special:"特殊加作", infection:"感管加作", food:"食安供膳"};
+var SECTION_SHORT = {general:"法定一般", special:"特殊加作", custom:"手動項目", food:"食安供膳"};
 var editingPersonId = null;
 var expandedPersonId = null;
 var rosterPreviewData = null;
@@ -1564,7 +1553,7 @@ function deptCatName(deptName){
 function suggestedFlags(category, department){
   return {
     specialFlag: category === "放射" || category === "病理" || category === "工務" || department === "麻醉科",
-    infectionFlag: category === "護理" || category === "放射" || category === "病理" || category === "檢驗",
+    infectionFlag: false,
     foodFlag: category === "廚房" || department === "營養科"
   };
 }
@@ -1603,30 +1592,35 @@ function checkInfo(p){
       tracks.push({years: settings.general40To65, label: "未填出生年，以" + freqText(settings.general40To65) + "估算"});
     }
     if (p.specialFlag) tracks.push({years: settings.special, label: "特殊健康檢查" + freqText(settings.special)});
-    if (p.infectionFlag && settings.infection > 0) tracks.push({years: settings.infection, label: "感管加作" + freqText(settings.infection)});
+    customItems.forEach(function(x){ if ((x.cats||[]).indexOf(catKeyByName(p.category)) >= 0 && checks[x.id] && checks[x.id][catKeyByName(p.category)]) tracks.push({years: x.frequency||1, label: x.name + freqText(x.frequency||1)}); });
     if (p.foodFlag && settings.food > 0) tracks.push({years: settings.food, label: "供膳檢查" + freqText(settings.food)});
     intervalYears = Math.min.apply(null, tracks.map(function(x){ return x.years; }));
     basis = tracks.filter(function(x){ return x.years === intervalYears; })
                   .map(function(x){ return x.label; }).join("、");
   }
   var active = isActivePerson(p);
+  var ageNow = p.birthYear ? today.getFullYear() - p.birthYear : null;
+  var ageInfo = {ageNow: ageNow,
+    turn40Year: p.birthYear ? p.birthYear + 40 : null,
+    turn65Year: p.birthYear ? p.birthYear + 65 : null};
   var last = parseDateStr(p.lastCheckDate);
   if (!last){
-    return {status: active ? "未檢" : "不追蹤",
+    return Object.assign({status: active ? "未檢" : "不追蹤",
             nextDue: p.hireDate ? normalizeDateStr(p.hireDate) : "",
-            intervalYears: intervalYears, basis: basis};
+            intervalYears: intervalYears, basis: basis, daysLeft: null, ageAtDue: ageNow}, ageInfo);
   }
   var due = new Date(last.getFullYear() + intervalYears, last.getMonth(), last.getDate());
   var days = Math.round((due.getTime() - today.getTime()) / 86400000);
   var status = !active ? "不追蹤" : days < 0 ? "逾期" : days <= 90 ? "即將到期" : "已檢";
-  return {status: status, nextDue: fmtDateStr(due), intervalYears: intervalYears, basis: basis};
+  return Object.assign({status: status, nextDue: fmtDateStr(due), intervalYears: intervalYears, basis: basis,
+          daysLeft: days, ageAtDue: p.birthYear ? due.getFullYear() - p.birthYear : null}, ageInfo);
 }
 function requiredGroups(p){
   var key = catKeyByName(p.category);
   return SECTIONS.filter(function(sec){
     return sec.id === "general" ||
       (sec.id === "special" && p.specialFlag) ||
-      (sec.id === "infection" && p.infectionFlag) ||
+      sec.id === "custom" ||
       (sec.id === "food" && p.foodFlag);
   }).map(function(sec){
     return {id: sec.id, title: SECTION_SHORT[sec.id],
@@ -1669,7 +1663,7 @@ function parseCsvRows(text){
   return rows;
 }
 function truthyFlag(v){
-  return ["是","✓","v","V","1","true","TRUE","特殊作業","感管","供膳"].indexOf(String(v).trim()) >= 0;
+  return ["是","✓","v","V","1","true","TRUE","特殊作業","供膳"].indexOf(String(v).trim()) >= 0;
 }
 function parseRosterText(text){
   var people = [], errors = [];
@@ -1816,14 +1810,14 @@ function formDeptValue(){
 }
 function setFormFlags(flags){
   document.getElementById("person-flag-special").checked = flags.specialFlag;
-  document.getElementById("person-flag-infection").checked = flags.infectionFlag;
+  (document.getElementById("person-flag-infection")||{checked:false}).checked = flags.infectionFlag;
   document.getElementById("person-flag-food").checked = flags.foodFlag;
 }
 function formPersonLike(){
   return {
     category: document.getElementById("person-cat").value,
     specialFlag: document.getElementById("person-flag-special").checked,
-    infectionFlag: document.getElementById("person-flag-infection").checked,
+    infectionFlag: (document.getElementById("person-flag-infection")||{checked:false}).checked,
     foodFlag: document.getElementById("person-flag-food").checked
   };
 }
@@ -1873,7 +1867,7 @@ document.getElementById("person-cat").addEventListener("change", function(e){
   setFormFlags(suggestedFlags(e.target.value, formDeptValue()));
   updateReqNote();
 });
-["person-flag-special","person-flag-infection","person-flag-food"].forEach(function(id){
+["person-flag-special","person-flag-food"].forEach(function(id){
   document.getElementById(id).addEventListener("change", updateReqNote);
 });
 document.getElementById("person-cancel").addEventListener("click", resetPersonForm);
@@ -2149,7 +2143,7 @@ function renderRoster(){
         "<span class='dim'>" + esc(p.employmentStatus) + "</span>" +
         "<span class='pill " + statusPillClass(info.status) + "'>" + info.status + "</span>" +
         (p.specialFlag ? "<span class='flag-tag special'>特殊作業</span>" : "") +
-        (p.infectionFlag ? "<span class='flag-tag other'>感管</span>" : "") +
+        
         (p.foodFlag ? "<span class='flag-tag other'>供膳</span>" : "") +
         (typeof p.intervalYears === "number" && p.intervalYears >= 1
           ? "<span class='flag-tag freq'>個人頻率" + freqText(p.intervalYears) + "</span>" : "") +
@@ -2167,6 +2161,13 @@ function renderRoster(){
         (p.hireDate ? "<span>到職：" + esc(p.hireDate) + "</span>" : "") +
         "<span>上次健檢：" + esc(p.lastCheckDate || "未填（未檢）") + "</span>" +
         "<span>下次到期：" + esc(info.nextDue || "—") + "（" + esc(info.basis) + "）</span>" +
+        (info.ageNow !== null && info.ageNow !== undefined
+          ? "<span>年齡推算：目前約 " + info.ageNow + " 歲" +
+            (info.ageAtDue !== null ? "・到期時約 " + info.ageAtDue + " 歲" : "") +
+            (info.daysLeft !== null ? "・" + (info.daysLeft < 0 ? "已逾期 " + (-info.daysLeft) + " 天" : "剩 " + info.daysLeft + " 天") : "") +
+            (info.turn40Year > new Date().getFullYear() ? "・滿40歲於 " + info.turn40Year + " 年（改每3年）" : "") +
+            (info.turn65Year > new Date().getFullYear() ? "・滿65歲於 " + info.turn65Year + " 年（改每年）" : "") + "</span>"
+          : "<span>年齡推算：未填出生年，以40–65歲頻率估算</span>") +
         "<span>應檢：" + groups.map(function(g){
           return g.title + " " + g.items.length;
         }).join("、") + "</span>" +
@@ -2178,7 +2179,7 @@ function renderRoster(){
               (g.items.length ? esc(g.items.join("、"))
                 : "對照表此職類尚未勾選項目，請依盤點到對照表勾選") + "</span></p>";
           }).join("") +
-          "<p class='dim'>項目依職類對照表目前勾選自動帶入；特殊作業仍待職安室盤點、感管加作待感管室確認。</p></div>"
+          "<p class='dim'>項目依職類對照表目前勾選自動帶入；特殊作業仍待職安室盤點。</p></div>"
         : "") +
       "</li>";
   }).join("") + "</ul>";
@@ -2265,7 +2266,7 @@ document.getElementById("roster-list").addEventListener("click", function(e){
 });
 document.getElementById("btn-csv-roster").addEventListener("click", function(){
   var rows = [["姓名","員編","科室","職稱","職類","到職日","出生年","狀態","上次健檢日期",
-               "個人頻率（年）","下次到期","健檢狀態","頻率依據","特殊作業","感管","供膳","應檢項目","備註"]];
+               "個人頻率（年）","下次到期","健檢狀態","頻率依據","特殊作業","供膳","應檢項目","備註"]];
   personnel.forEach(function(p){
     var info = checkInfo(p);
     var items = requiredGroups(p).map(function(g){
@@ -2276,7 +2277,7 @@ document.getElementById("btn-csv-roster").addEventListener("click", function(){
       p.employmentStatus, p.lastCheckDate || "",
       (typeof p.intervalYears === "number" && p.intervalYears >= 1) ? String(p.intervalYears) : "",
       info.nextDue, info.status, info.basis,
-      p.specialFlag ? "是" : "否", p.infectionFlag ? "是" : "否",
+      p.specialFlag ? "是" : "否",
       p.foodFlag ? "是" : "否", items, p.note || ""]);
   });
   downloadCSV("人員名冊.csv", rows);
@@ -2288,7 +2289,6 @@ var FREQ_FIELDS = [
   ["general40To65", "一般・40–65 歲", false],
   ["general65Plus", "一般・65 歲以上", false],
   ["special", "特殊健康檢查", false],
-  ["infection", "感管加作", true],
   ["food", "供膳檢查", true]
 ];
 function freqDirty(){
@@ -2319,8 +2319,6 @@ function renderFrequencySettings(){
     "<em>" + freqText(freqDraft.special) + "</em> 1 次特殊健檢";
   document.getElementById("flag-label-special").textContent =
     "特殊作業（" + freqText(freqDraft.special) + "健檢）";
-  document.getElementById("flag-label-infection").textContent =
-    "感管加作（" + (freqDraft.infection === 0 ? "不納入到期" : freqText(freqDraft.infection)) + "）";
   document.getElementById("flag-label-food").textContent =
     "供膳檢查（" + (freqDraft.food === 0 ? "不納入到期" : freqText(freqDraft.food)) + "）";
 }
@@ -2377,7 +2375,7 @@ renderInfections();
 <script>
 "use strict";
 /* ================= 資料同步：JSON 備份 + Supabase =================
-   資料包全包：勾選 checks + 暴露清冊 exposures + 感管清冊 infections + 人員名冊 personnel
+   資料包全包：勾選 checks + 暴露清冊 exposures + 手動項目 customItems（舊 infections 相容） + 人員名冊 personnel
    + 檢查頻率設定 frequencySettings（同步包 version 4）。
    舊備份無 personnel／frequencySettings 欄位時驗證結果為 null，套用時保留現有。
    Supabase 表 jiankang_state 單列 id='main'，data jsonb 存資料包，updated_at 記時間。
@@ -2430,11 +2428,12 @@ function buildPackage(){
   return {
     app: PKG_APP,
     schemaVersion: 1,
-    version: 4,
+    version: 5,
     exportedAt: new Date().toISOString(),
     checks: JSON.parse(JSON.stringify(checks)),
     exposures: JSON.parse(JSON.stringify(exposures)),
     infections: JSON.parse(JSON.stringify(infections)),
+    customItems: JSON.parse(JSON.stringify(customItems)),
     personnel: JSON.parse(JSON.stringify(personnel)),
     frequencySettings: Object.assign({}, frequencySettings)
   };
@@ -2446,7 +2445,7 @@ function validatePackage(raw){
   if (raw.schemaVersion !== 1) errors.push("備份格式版本不支援（schemaVersion 應為 1）");
   if (!isObj(raw.checks)) errors.push("缺少勾選資料（checks）");
   if (!Array.isArray(raw.exposures)) errors.push("缺少暴露清冊（exposures 應為陣列）");
-  if (!Array.isArray(raw.infections)) errors.push("缺少感管清冊（infections 應為陣列）");
+  if (raw.infections !== undefined && !Array.isArray(raw.infections)) errors.push("舊感管資料格式不正確");
   if (Array.isArray(raw.exposures) && raw.exposures.length > 5000) errors.push("暴露清冊筆數異常過多");
   if (Array.isArray(raw.infections) && raw.infections.length > 1000) errors.push("感管清冊筆數異常過多");
   if (raw.personnel !== undefined && !Array.isArray(raw.personnel))
@@ -2472,7 +2471,7 @@ function validatePackage(raw){
   });
   var infLevel = ["必要","建議","評估中"];
   var infStatus = ["待感管室確認","已確認","不適用"];
-  var normInf = raw.infections.filter(isObj).map(function(x){
+  var normInf = (raw.infections||[]).filter(isObj).map(function(x){
     return {
       id: safeId(x.id),
       name: strField(x.name), target: strField(x.target),
@@ -2481,6 +2480,20 @@ function validatePackage(raw){
       note: strField(x.note)
     };
   }).filter(function(x){ return x.name; });
+  var normCustom = (Array.isArray(raw.customItems) ? raw.customItems : []).filter(isObj).map(function(x){
+    return {id: /^custom-/.test(String(x.id||"")) ? String(x.id) : "custom-" + safeId(x.id),
+      name: strField(x.name).slice(0,80), category: strField(x.category).slice(0,20) || "院方自訂",
+      frequency: [1,2,3,5].indexOf(x.frequency) >= 0 ? x.frequency : 1,
+      cats: Array.isArray(x.cats) ? x.cats.filter(function(k){ return CATS.some(function(c){return c.key===k;}); }) : [],
+      note: strField(x.note).slice(0,300)};
+  }).filter(function(x){ return x.name; });
+  normCustom.forEach(function(x){
+    normChecks[x.id] = {};
+    CATS.forEach(function(c){
+      normChecks[x.id][c.key] = isObj(raw.checks[x.id]) && typeof raw.checks[x.id][c.key] === "boolean"
+        ? raw.checks[x.id][c.key] : x.cats.indexOf(c.key) >= 0;
+    });
+  });
   var normPersonnel = null;
   var rosterIdBlanked = 0;
   if (Array.isArray(raw.personnel)){
@@ -2516,7 +2529,7 @@ function validatePackage(raw){
     app: PKG_APP, schemaVersion: 1,
     version: (typeof raw.version === "number") ? raw.version : 1,
     exportedAt: (raw.exportedAt && !isNaN(Date.parse(raw.exportedAt))) ? raw.exportedAt : null,
-    checks: normChecks, exposures: normExp, infections: normInf,
+    checks: normChecks, exposures: normExp, infections: normInf, customItems: normCustom,
     personnel: normPersonnel, rosterIdBlanked: rosterIdBlanked,
     frequencySettings: parseFrequencySettings(raw.frequencySettings)
   }};
@@ -2527,6 +2540,7 @@ function applyPackage(pkg, mode, cloudUpdatedAt){
     checks = pkg.checks;
     exposures = pkg.exposures;
     infections = pkg.infections;
+    if (Array.isArray(pkg.customItems)){ customItems = pkg.customItems; syncCustomSection(); }
     if (pkg.personnel !== null && pkg.personnel !== undefined)
       personnel = pkg.personnel;
     if (pkg.frequencySettings !== null && pkg.frequencySettings !== undefined){
@@ -2535,7 +2549,8 @@ function applyPackage(pkg, mode, cloudUpdatedAt){
     }
     save(LS.checks, checks, "saved-matrix");
     save(LS.exp, exposures, "saved-exp");
-    save(LS.inf, infections, "saved-inf");
+    save(LS.inf, infections);
+    save(LS.custom, customItems, "saved-custom");
     save(LS.roster, personnel, "saved-roster");
     save(LS.freq, frequencySettings, "saved-freq");
   } finally { SYNC_SUPPRESS = false; }
@@ -2569,7 +2584,6 @@ function freqSummaryHtml(fs){
     "／40–65歲" + freqText(fs.general40To65) +
     "／65歲以上" + freqText(fs.general65Plus) +
     "／特殊" + freqText(fs.special) +
-    "／感管" + (fs.infection === 0 ? "不納入" : freqText(fs.infection)) +
     "／供膳" + (fs.food === 0 ? "不納入" : freqText(fs.food)) + "）";
 }
 function countsHtml(checkObj, expArr, infArr, personnelArr, freqSettings){
@@ -2577,7 +2591,7 @@ function countsHtml(checkObj, expArr, infArr, personnelArr, freqSettings){
     ? "人員名冊（舊備份無此欄，保留現有）"
     : "人員名冊 <b>" + personnelArr.length + "</b> 人";
   return "勾選 <b>" + countChecked(checkObj) + "</b> 格・暴露清冊 <b>" + expArr.length +
-    "</b> 筆・感管清冊 <b>" + infArr.length + "</b> 項・" + roster +
+    "</b> 筆・手動項目 <b>" + infArr.length + "</b> 項・" + roster +
     "・" + freqSummaryHtml(freqSettings);
 }
 function rosterCountCell(personnelArr){
@@ -2604,8 +2618,8 @@ function renderSyncStatus(){
   else if (checkedCloudAt && m.cloudUpdatedAt && checkedCloudAt !== m.cloudUpdatedAt)
     state = "雲端有新資料，建議下載";
   else if (checkedCloudAt && !m.lastSyncAt) state = "雲端已有資料，尚未同步";
-  else if (m.lastSyncAt) state = "已同步";
-  else state = "已設定，尚未同步";
+  else if (m.lastSyncAt) state = "即時同步中（每10秒自動更新）";
+  else state = "即時同步中（每10秒自動更新）";
   document.getElementById("sync-state").textContent = state;
   document.getElementById("sync-local-time").textContent = fmtTime(m.localUpdatedAt);
   document.getElementById("sync-cloud-time").textContent =
@@ -2613,7 +2627,7 @@ function renderSyncStatus(){
   document.getElementById("sync-last").textContent = m.lastSyncAt
     ? fmtTime(m.lastSyncAt) + (m.lastDirection ? "（" + m.lastDirection + "）" : "") : "—";
   document.getElementById("backup-counts").innerHTML =
-    "目前資料：" + countsHtml(checks, exposures, infections, personnel, frequencySettings);
+    "目前資料：" + countsHtml(checks, exposures, customItems, personnel, frequencySettings);
   document.getElementById("sync-notice").innerHTML = settings
     ? (isDefaultSettings(settings)
         ? "資料存本機＋<b>Supabase 公開預設專案</b>（任何人可讀寫同一列，勿上傳個資；可改填自有專案）"
@@ -2634,7 +2648,7 @@ document.getElementById("btn-json-export").addEventListener("click", function(){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
   setMsg("json-msg", "ok", "<b>已匯出備份</b>：" + esc(filename) + "（" +
-    countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel, pkg.frequencySettings) + "）。請妥善保存，換裝置時在本頁匯入。");
+    countsHtml(pkg.checks, pkg.exposures, pkg.customItems||[], pkg.personnel, pkg.frequencySettings) + "）。請妥善保存，換裝置時在本頁匯入。");
 });
 document.getElementById("json-file").addEventListener("change", function(e){
   var file = e.target.files && e.target.files[0];
@@ -2674,7 +2688,7 @@ document.getElementById("json-file").addEventListener("change", function(e){
       "<table><tr><th></th><th>目前資料</th><th>備份內容</th></tr>" +
       "<tr><td>對照表勾選</td><td>" + countChecked(checks) + " 格</td><td>" + countChecked(v.pkg.checks) + " 格</td></tr>" +
       "<tr><td>特殊暴露清冊</td><td>" + exposures.length + " 筆</td><td>" + v.pkg.exposures.length + " 筆</td></tr>" +
-      "<tr><td>感管加作清冊</td><td>" + infections.length + " 項</td><td>" + v.pkg.infections.length + " 項</td></tr>" +
+      "<tr><td>手動新增項目</td><td>" + customItems.length + " 項</td><td>" + (v.pkg.customItems||[]).length + " 項</td></tr>" +
       "<tr><td>人員名冊</td><td>" + personnel.length + " 人</td><td>" + rosterCountCell(v.pkg.personnel) + "</td></tr>" +
       "<tr><td>檢查頻率設定</td><td>" + freqSummaryHtml(frequencySettings) + "</td><td>" +
       freqSummaryHtml(v.pkg.frequencySettings) + "</td></tr></table>" +
@@ -2698,7 +2712,7 @@ document.getElementById("import-preview").addEventListener("click", function(e){
     document.getElementById("json-file").value = "";
     applyPackage(pkg, "import");
     setMsg("json-msg", "ok", "<b>匯入完成</b>：" + esc(name) + "（" +
-      countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel, pkg.frequencySettings) + "），已覆蓋本機資料。" +
+      countsHtml(pkg.checks, pkg.exposures, pkg.customItems||[], pkg.personnel, pkg.frequencySettings) + "），已覆蓋本機資料。" +
       (loadSettings() ? "雲端尚未更新，如需同步請按「上傳至雲端」。" : ""));
   }
   if (e.target.id === "import-cancel"){
@@ -2973,7 +2987,7 @@ function doUpload(force){
           cloudCheckState = "ok";
           renderSyncStatus();
           setMsg("sync-msg", "ok", "<b>上傳成功</b>：雲端最後更新 " + esc(fmtTime(cloudAt)) +
-            "（" + countsHtml(pkg.checks, pkg.exposures, pkg.infections, pkg.personnel, pkg.frequencySettings) + "）。其他裝置下載即可取得這份資料。");
+            "（" + countsHtml(pkg.checks, pkg.exposures, pkg.customItems||[], pkg.personnel, pkg.frequencySettings) + "）。其他裝置下載即可取得這份資料。");
         });
     })
     .catch(function(err){
@@ -3021,7 +3035,7 @@ function doDownload(force){
           "<table><tr><th></th><th>目前本機</th><th>雲端內容</th></tr>" +
           "<tr><td>對照表勾選</td><td>" + countChecked(checks) + " 格</td><td>" + countChecked(v.pkg.checks) + " 格</td></tr>" +
           "<tr><td>特殊暴露清冊</td><td>" + exposures.length + " 筆</td><td>" + v.pkg.exposures.length + " 筆</td></tr>" +
-          "<tr><td>感管加作清冊</td><td>" + infections.length + " 項</td><td>" + v.pkg.infections.length + " 項</td></tr>" +
+          "<tr><td>手動新增項目</td><td>" + customItems.length + " 項</td><td>" + (v.pkg.customItems||[]).length + " 項</td></tr>" +
           "<tr><td>人員名冊</td><td>" + personnel.length + " 人</td><td>" + rosterCountCell(v.pkg.personnel) + "</td></tr></table>",
           "確認覆蓋下載", function(){ doDownload(true); },
           "先上傳本機", function(){ doUpload(false); });
@@ -3034,7 +3048,7 @@ function doDownload(force){
       renderSyncStatus();
       setMsg("sync-msg", "ok", "<b>下載成功</b>：已套用雲端資料（雲端最後更新 " +
         esc(fmtTime(row.updated_at)) + "；" +
-        countsHtml(v.pkg.checks, v.pkg.exposures, v.pkg.infections, v.pkg.personnel, v.pkg.frequencySettings) + "）。");
+        countsHtml(v.pkg.checks, v.pkg.exposures, v.pkg.customItems||[], v.pkg.personnel, v.pkg.frequencySettings) + "）。");
     })
     .catch(function(err){
       cloudCheckState = "error";
@@ -3067,6 +3081,61 @@ document.getElementById("btn-sql-copy").addEventListener("click", function(){
   } else fallback();
 });
 
+/* ---------- 即時同步 ---------- */
+var autoSyncTimer = null, autoUploadTimer = null, autoSyncing = false;
+function autoSyncOnce(){
+  if (autoSyncing || sbBusy || document.hidden) return;
+  var settings = loadSettings();
+  if (!settings || inputsDifferFromSaved()) return;
+  autoSyncing = true;
+  supaRequest(settings, REST_ROW + "&select=id,data,updated_at", "GET").then(function(res){
+    if (!res.ok) throw {http:res};
+    var row = Array.isArray(res.body) ? res.body[0] : null;
+    if (!row || isEmptyCloudData(row.data)){
+      if (syncMetaLoad().dirty) return autoUploadNow(settings);
+      checkedCloudAt = null; cloudCheckState = "ok"; renderSyncStatus(); return;
+    }
+    checkedCloudAt = row.updated_at; cloudCheckState = "ok";
+    var m = syncMetaLoad();
+    var cloudNewer = !m.cloudUpdatedAt || Date.parse(row.updated_at) > Date.parse(m.cloudUpdatedAt);
+    if (m.dirty){
+      var localT = m.localUpdatedAt ? Date.parse(m.localUpdatedAt) : 0;
+      if (localT >= Date.parse(row.updated_at)) return autoUploadNow(settings);
+      var v1 = validatePackage(row.data);
+      if (v1.ok) applyPackage(v1.pkg, "download", row.updated_at);
+    } else if (cloudNewer){
+      var v2 = validatePackage(row.data);
+      if (v2.ok) applyPackage(v2.pkg, "download", row.updated_at);
+    }
+    renderSyncStatus();
+  }).catch(function(){ cloudCheckState = "error"; renderSyncStatus(); })
+    .then(function(){ autoSyncing = false; });
+}
+function autoUploadNow(settings){
+  var pkg = buildPackage();
+  var nowIso = new Date().toISOString();
+  return supaRequest(settings, "/rest/v1/jiankang_state?on_conflict=id", "POST",
+    {id:"main", data:pkg, updated_at:nowIso}, "resolution=merge-duplicates,return=representation")
+    .then(function(up){
+      if (!up.ok) throw {http:up};
+      var saved = Array.isArray(up.body) ? up.body[0] : null;
+      var m = syncMetaLoad();
+      m.cloudUpdatedAt = (saved && saved.updated_at) || nowIso;
+      m.lastSyncAt = new Date().toISOString(); m.lastDirection = "即時上傳"; m.dirty = false;
+      syncMetaSave(m); checkedCloudAt = m.cloudUpdatedAt; cloudCheckState = "ok"; renderSyncStatus();
+    });
+}
+window.__scheduleAutoUpload = function(){
+  clearTimeout(autoUploadTimer);
+  autoUploadTimer = setTimeout(autoSyncOnce, 800);
+};
+function startRealtimeSync(){
+  autoSyncOnce();
+  clearInterval(autoSyncTimer);
+  autoSyncTimer = setInterval(autoSyncOnce, 10000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) autoSyncOnce(); });
+  window.addEventListener("online", autoSyncOnce);
+}
 /* ---------- 初始化 ---------- */
 (function initSync(){
   var s = loadSettings();
@@ -3074,24 +3143,7 @@ document.getElementById("btn-sql-copy").addEventListener("click", function(){
   document.getElementById("sb-key").value = s.anonKey;
   renderSyncStatus();
   SYNC_SUPPRESS = false;
-  if (!s) return;
-  cloudCheckState = "checking";
-  renderSyncStatus();
-  supaRequest(s, REST_ROW + "&select=id,data,updated_at", "GET")
-    .then(function(res){
-      if (res.ok){
-        var row = Array.isArray(res.body) ? res.body[0] : null;
-        checkedCloudAt = (row && !isEmptyCloudData(row.data)) ? row.updated_at : null;
-        cloudCheckState = "ok";
-      } else {
-        cloudCheckState = "error";
-      }
-      renderSyncStatus();
-    })
-    .catch(function(){
-      cloudCheckState = "error";
-      renderSyncStatus();
-    });
+  startRealtimeSync();
 })();
 </script>
 <script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('sw-reloaded')){sessionStorage.setItem('sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1.4.4',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}</script></body>
