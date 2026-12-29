@@ -339,7 +339,7 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.2</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.4.3</div>
   <h1>員工健康檢查<br>職類對照表</h1>
   <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋感染管制加作＋食安供膳</b>勾選對照，附科室單位建議、<b>人員名冊健檢追蹤</b>、特殊作業暴露清冊與感管加作清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點、感染管制室確認後，才是院方規定。</p>
   <div class="stamp">待確認</div>
@@ -697,7 +697,7 @@ body.print-mode .mobile-list{display:none!important}
 
 <!-- ============ 資料同步 ============ -->
 <section id="tab-sync" hidden>
-  <h2>資料同步與備份</h2>
+  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.4.3</span></h2>
   <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋感管加作清冊＋人員名冊＋檢查頻率設定</b>全包。未設定 Supabase 時資料只存本機瀏覽器；設定後以手動上傳／下載與雲端交換，避免覆蓋他人剛改的內容，衝突時會以時間新舊提示確認。</p>
 
   <div class="sync-strip" aria-label="同步狀態">
@@ -810,7 +810,7 @@ notify pgrst, 'reload schema';</pre>
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.4.2）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>公版使用說明（v1.4.3）：</b>本頁為靜態公版，起始名冊空白、無個人資料與 API Key；勾選、清冊與人員名冊預設只存放在使用者自己的瀏覽器（localStorage），可用「資料同步」分頁匯出 JSON 備份，或填入自有 Supabase 專案的 Project URL 與 anon key 後手動上傳／下載跨裝置同步。未設定雲端時清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
   <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），感管加作須經感染管制室確認，廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
@@ -3090,5 +3090,5 @@ document.getElementById("btn-sql-copy").addEventListener("click", function(){
     });
 })();
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script></body>
+<script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('sw-reloaded')){sessionStorage.setItem('sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1.4.3',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}</script></body>
 </html>
