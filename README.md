@@ -5,12 +5,13 @@
 判定原則：護理依單位暴露判定（手術室／病理科甲醛、影像／核醫／放腫／心導管游離輻射為範例）；甲醛混合物重量比超過百分之一屬特別危害健康作業，僅採樣運送福馬林檢體由職業醫學科醫師評估；工務憑監測或作業事實勾選；廚房職安與食安雙法規分別辦理，胸部 X 光可共用。
 
 - 線上版（PWA）：https://eric760417.github.io/yuan-gong-jian-kang-jian-cha/
-- 資料存放在使用者自己的瀏覽器（localStorage）；「資料同步」分頁可匯出／匯入 JSON 備份。Supabase 已預設帶入公開專案（Project URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列 id=main 資料，勿上傳含個資名冊），可改填自有專案儲存覆蓋，清除設定後回復公開預設。起始名冊空白、不含個人資料。
+- 資料存放在使用者自己的瀏覽器（localStorage）；「資料同步」分頁可匯出／匯入 JSON 備份。雲端即時同步三選一（Supabase／Firebase Firestore／Appwrite，同一時間使用一個；開啟自動下載、變更自動上傳、每 10 秒自動更新）。Supabase 已預設帶入公開專案（Project URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列 id=main 資料，勿上傳含個資名冊）並保留為預設，可改填自有 Supabase 或改用 Firebase／Appwrite，清除設定後回復 Supabase 公開預設；切換雲端後第一次須手動上傳或下載建立基準。起始名冊空白、不含個人資料。
 - Android APK：到本 repo Releases 下載（未簽章 debug 版，安裝需允許未知來源）。
 - 預設勾選為建議範例，實際辦理前請由職業安全衛生室盤點暴露。
 
 介面設計方法 unslop — Damir Sokolovsky（CC BY 4.0）https://github.com/heydamir/unslop
 
+- v1.6.0：三雲即時同步（Supabase 預設保留／Firebase Firestore jiankang_state/main／Appwrite 文件 main，三選一；切換後第一次手動上傳或下載建立基準，之後全自動；清除設定回復 Supabase 公開預設並暫停自動同步）。
 - v1.5.0：即時同步（開啟自動下載、變更自動上傳、10秒輪詢）、AI 主動判斷（裝置端優先、無則規則建議明示來源）、感管加作移除、手動新增項目、依年齡頻率自動推算應檢日期（未滿40每5年、40–65每3年、65以上每年、特殊每年）。
 - v1.3.0：人員名冊新增職稱欄位（21種常用職稱＋自填、批次/CSV/搜尋篩選/同步全含）。
 - v1.4.4：Supabase 公開預設專案寫入公版（首次自動帶入、可更換、清除回復預設，頁面警示任何人可讀寫同一列）。

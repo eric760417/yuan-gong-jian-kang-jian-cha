@@ -313,6 +313,10 @@ textarea.paste{width:100%;min-height:118px;font-family:"IBM Plex Mono",monospace
 pre.sql{background:var(--sheet2);border:1px solid var(--line);padding:14px;
   font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.6;margin:0 0 12px;
   white-space:pre-wrap;word-break:break-word}
+.provider-tabs{display:flex;gap:0;margin:0 0 14px;border:1px solid var(--line-strong)}
+.provider-tabs button{flex:1;min-height:44px;background:var(--sheet);border:none;border-right:1px solid var(--line);font:inherit;font-weight:700;cursor:pointer;color:var(--muted);padding:8px 4px}
+.provider-tabs button:last-child{border-right:none}
+.provider-tabs button[aria-pressed="true"]{background:var(--green-deep);color:#fff}
 .warn-note{border:1px solid var(--red);background:var(--red-soft);padding:10px 14px;font-size:14px;margin-top:14px}
 .warn-note b{color:var(--red)}
 
@@ -339,13 +343,13 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.5.0</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.6.0</div>
   <h1>員工健康檢查<br>職類對照表</h1>
   <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋食安供膳＋手動新增項目</b>勾選對照，附科室單位建議、<b>AI 主動判斷</b>、<b>人員名冊健檢追蹤（依年齡自動推算）</b>與特殊作業暴露清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點後，才是院方規定。</p>
   <div class="stamp">待確認</div>
   <div class="notice">
     <span id="sync-notice">資料預設存<b>本機瀏覽器</b></span>
-    <span><b>即時同步已開啟</b>：開啟自動下載、變更自動上傳、每 10 秒自動更新</span>
+    <span><b>即時同步已開啟</b>：開啟自動下載、變更自動上傳、每 10 秒自動更新（Supabase 預設／Firebase／Appwrite 三選一）</span>
     <span>法規查證：2026-12-28</span>
   </div>
 </header>
@@ -679,8 +683,8 @@ body.print-mode .mobile-list{display:none!important}
 
 <!-- ============ 資料同步 ============ -->
 <section id="tab-sync" hidden>
-  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.5.0</span></h2>
-  <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋手動新增項目＋人員名冊＋檢查頻率設定</b>全包。<b>即時同步</b>：開啟自動下載、變更自動上傳（800ms 防抖）、每 10 秒自動更新、回到前景或恢復連線立即更新，不需手動上傳／下載；衝突以最新時間為準。Supabase 已預設帶入公開專案（見下方警示），也可改填自有專案。</p>
+  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.6.0</span></h2>
+  <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋手動新增項目＋人員名冊＋檢查頻率設定</b>全包。<b>即時同步</b>：開啟自動下載、變更自動上傳（800ms 防抖）、每 10 秒自動更新、回到前景或恢復連線立即更新，不需手動上傳／下載；衝突以最新時間為準。雲端三選一：<b>Supabase（已預設帶入公開專案，見下方警示）／Firebase Firestore／Appwrite</b>，同一時間使用一個，設定一次後全自動；切換雲端後第一次請先手動選上傳或下載，避免覆蓋。JSON 備份不含雲端設定與金鑰。</p>
 
   <div class="sync-strip" aria-label="同步狀態">
     <div><div class="k">同步狀態</div><div class="v plain" id="sync-state">本機模式</div></div>
@@ -692,7 +696,7 @@ body.print-mode .mobile-list{display:none!important}
   <div class="sync-grid">
     <div class="panel">
       <h3><span class="no">A</span>JSON 匯出／匯入備份</h3>
-      <p>免帳號。匯出檔名含日期，可存雲端硬碟或傳到另一台裝置匯入；<b>匯入會覆蓋</b>目前的勾選、兩份清冊、人員名冊與檢查頻率設定（舊備份無名冊／頻率欄位時保留現有），確認前會先顯示內容摘要。備份檔不含 Supabase 設定與金鑰。</p>
+      <p>免帳號。匯出檔名含日期，可存雲端硬碟或傳到另一台裝置匯入；<b>匯入會覆蓋</b>目前的勾選、兩份清冊、人員名冊與檢查頻率設定（舊備份無名冊／頻率欄位時保留現有），確認前會先顯示內容摘要。備份檔不含雲端設定與金鑰。</p>
       <p class="counts" id="backup-counts">目前資料：—</p>
       <div class="form-acts" style="margin-top:0">
         <button class="btn" type="button" id="btn-json-export">匯出 JSON 備份</button>
@@ -706,17 +710,65 @@ body.print-mode .mobile-list{display:none!important}
     </div>
 
     <div class="panel">
-      <h3><span class="no">B</span>Supabase 雲端同步</h3>
-      <p>已預設帶入公開 Supabase 專案的 <b>Project URL</b> 與 <b>anon public key</b>，首次開啟即自動同步；也可改填貴院自己的專案後按「儲存設定」覆蓋（自訂設定只存本機瀏覽器）。按「清除設定」會刪除自訂設定並<b>回復公開預設</b>（不是空白）。手機、電腦、APK 使用同一組設定，即共用雲端同一份資料（表 <b>jiankang_state</b>、單列 <b>id = main</b>）。</p>
-      <div class="field">
-        <label for="sb-url">Project URL</label>
-        <input type="url" id="sb-url" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
+      <h3><span class="no">B</span>雲端即時同步（三選一）</h3>
+      <p>選一個雲端存放同一份資料包（勾選＋清冊＋手動項目＋名冊＋頻率設定）。<b>Supabase 已預設帶入公開專案</b>，首次開啟即自動同步；也可改填自有 Supabase，或改用 <b>Firebase Firestore</b>／<b>Appwrite</b>（設定只存本機瀏覽器）。手機、電腦、APK 使用同一組設定，即共用雲端同一份資料。按「清除設定」會刪除全部自訂雲端設定並<b>回復 Supabase 公開預設</b>（不是空白），且暫停自動同步，等你手動選上傳或下載後再恢復。</p>
+      <div class="provider-tabs" role="group" aria-label="選擇雲端服務">
+        <button type="button" data-provider="supabase" aria-pressed="true">Supabase（預設）</button>
+        <button type="button" data-provider="firebase" aria-pressed="false">Firebase</button>
+        <button type="button" data-provider="appwrite" aria-pressed="false">Appwrite</button>
       </div>
-      <div class="field">
-        <label for="sb-key">anon public key（不是 service_role、不是登入密碼）</label>
-        <div class="key-row">
-          <input type="password" id="sb-key" placeholder="eyJ… 或 sb_publishable_…" autocomplete="off" spellcheck="false">
-          <button class="btn ghost small" type="button" id="btn-key-toggle">顯示</button>
+      <div id="fields-supabase">
+        <p>公開 Supabase 專案的 <b>Project URL</b> 與 <b>anon public key</b> 已預設帶入；改填貴院自己的專案後按「儲存設定」覆蓋（表 <b>jiankang_state</b>、單列 <b>id = main</b>）。</p>
+        <div class="field">
+          <label for="sb-url">Project URL</label>
+          <input type="url" id="sb-url" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="sb-key">anon public key（不是 service_role、不是登入密碼）</label>
+          <div class="key-row">
+            <input type="password" id="sb-key" placeholder="eyJ… 或 sb_publishable_…" autocomplete="off" spellcheck="false">
+            <button class="btn ghost small" type="button" id="btn-key-toggle">顯示</button>
+          </div>
+        </div>
+      </div>
+      <div id="fields-firebase" hidden>
+        <p>使用 Firestore 文件 <b>jiankang_state/main</b> 存資料包。注意 Firestore 單一文件上限 1 MiB，名冊量大時請改用 Supabase／Appwrite。</p>
+        <div class="field">
+          <label for="fb-project">Firebase Project ID</label>
+          <input type="text" id="fb-project" placeholder="例如 jiankang-sync-12345" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="fb-key">Firebase Web API Key（不是登入密碼）</label>
+          <div class="key-row">
+            <input type="password" id="fb-key" placeholder="AIza…" autocomplete="off" spellcheck="false">
+            <button class="btn ghost small" type="button" data-key-toggle="fb-key">顯示</button>
+          </div>
+        </div>
+      </div>
+      <div id="fields-appwrite" hidden>
+        <p>使用 Appwrite Databases 的一筆文件（<b>documentId = main</b>）存資料包，支援官方雲端與自架 Endpoint。</p>
+        <div class="field">
+          <label for="aw-endpoint">Appwrite Endpoint</label>
+          <input type="url" id="aw-endpoint" placeholder="https://cloud.appwrite.io/v1" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="aw-project">Project ID</label>
+          <input type="text" id="aw-project" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="aw-db">Database ID</label>
+          <input type="text" id="aw-db" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="aw-col">Collection ID</label>
+          <input type="text" id="aw-col" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="aw-key">API Key（選填；Collection 已開放權限時可留空，勿填全域管理 key）</label>
+          <div class="key-row">
+            <input type="password" id="aw-key" placeholder="留空表示用 Collection 公開權限存取" autocomplete="off" spellcheck="false">
+            <button class="btn ghost small" type="button" data-key-toggle="aw-key">顯示</button>
+          </div>
         </div>
       </div>
       <div class="form-acts" style="margin-top:0">
@@ -730,11 +782,11 @@ body.print-mode .mobile-list{display:none!important}
       </div>
       <div class="preview" id="sync-conflict" hidden></div>
       <div class="msg" id="sync-msg" role="status" aria-live="polite" hidden></div>
-      <div class="warn-note"><b>公開預設專案警示：</b>預設 Project URL 與 anon public key 已寫入公版，任何人開啟本頁都能使用，依存取政策<b>任何人可讀寫雲端同一列（id = main）資料</b>，上傳會覆蓋他人資料、下載可能取得他人上傳內容。請勿把含個資的人員名冊上傳到公開預設專案；正式使用請改填貴院自己的 Supabase 專案並儲存。本頁只收 anon public key，拒絕 service_role key 與密碼；自有專案的 anon key 請只在院內可信人員間分享，勿公開貼出。同步包含人員名冊（姓名、員編、科室、職稱、健檢日期、個人頻率覆寫）與檢查頻率設定，不含身分證字號與檢查結果數值；名冊屬個資，分享設定前請先評估，清冊備註也不要登錄個人健康檢查結果。</div>
+      <div class="warn-note"><b>公開預設專案警示：</b>Supabase 預設 Project URL 與 anon public key 已寫入公版，任何人開啟本頁都能使用，依存取政策<b>任何人可讀寫雲端同一列（id = main）資料</b>，上傳會覆蓋他人資料、下載可能取得他人上傳內容。請勿把含個資的人員名冊上傳到公開預設專案；正式使用請改填貴院自己的 Supabase／Firebase／Appwrite 專案並儲存。本頁只收 anon public key／Web API Key／最小權限 API Key，拒絕 service_role key 與登入密碼；自有專案的金鑰請只在院內可信人員間分享，勿公開貼出。同步包含人員名冊（姓名、員編、科室、職稱、健檢日期、個人頻率覆寫）與檢查頻率設定，不含身分證字號與檢查結果數值；名冊屬個資，分享設定前請先評估，清冊備註也不要登錄個人健康檢查結果。Firebase／Appwrite 若開放公開讀寫權限，知道專案識別碼的人同樣可讀寫該份資料，請一併評估。</div>
     </div>
   </div>
 
-  <div class="sql-box">
+  <div class="sql-box" id="setup-supabase">
     <h3>第一次設定 Supabase（約 5 分鐘）</h3>
     <ol>
       <li>到 <b>supabase.com</b> 註冊並建立一個專案（免費方案即可），記下專案密碼由管理者保管——<b>不要填進本頁</b>。</li>
@@ -785,14 +837,50 @@ create trigger jiankang_touch
 
 notify pgrst, 'reload schema';</pre>
     <div class="form-acts" style="margin-top:0">
-      <button class="btn ghost" type="button" id="btn-sql-copy">複製建表 SQL</button>
+      <button class="btn ghost" type="button" data-copy-target="sb-sql" data-copy-note="sql-copy-note">複製建表 SQL</button>
       <span class="saved" id="sql-copy-note"></span>
     </div>
+  </div>
+  <div class="sql-box" id="setup-firebase" hidden>
+    <h3>第一次設定 Firebase（約 5 分鐘）</h3>
+    <ol>
+      <li>到 <b>Firebase 主控台</b>建立專案，啟用 <b>Firestore Database</b>（正式模式）。</li>
+      <li>Firestore「規則」貼上下方規則並發布（只開放 <b>jiankang_state/main</b>，其餘全部拒絕）。</li>
+      <li>專案設定 → 一般 → 新增 Web 應用程式，取得 <b>Project ID</b> 與 <b>Web API Key</b>，填回上方並按「儲存設定」。</li>
+      <li>切換雲端後第一次請手動按「立即上傳」（把本機資料寫入）或「立即下載」（套用雲端資料），之後即全自動即時同步。其他裝置填同一組設定並同樣手動選一次。</li>
+    </ol>
+    <pre class="sql" id="fb-rules">// Firebase 主控台 → Firestore Database → 規則（貼上後發布）
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /jiankang_state/main {
+      allow read, write: if true;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+// 注意：知道 Project ID 的人可讀寫這份資料，請勿存放含個資名冊，
+// 並保留 JSON 備份；正式使用請評估改用自有專案並只把設定給信任的人。</pre>
+    <div class="form-acts" style="margin-top:0">
+      <button class="btn ghost" type="button" data-copy-target="fb-rules" data-copy-note="fb-copy-note">複製 Firestore 規則</button>
+      <span class="saved" id="fb-copy-note"></span>
+    </div>
+  </div>
+  <div class="sql-box" id="setup-appwrite" hidden>
+    <h3>第一次設定 Appwrite（約 5 分鐘）</h3>
+    <ol>
+      <li>到 <b>Appwrite</b> 建立專案，並在專案設定加入 <b>Web 平台</b>（填本頁網域 eric760417.github.io；APK／本機測試另加對應來源），否則瀏覽器會被 CORS 擋下。</li>
+      <li>建立 <b>Database</b> 與 <b>Collection</b>，新增兩個字串屬性：<b>data</b>（容量建議 1,000,000）與 <b>updated_at</b>（容量 64）。</li>
+      <li>Collection 權限開放讀／建立／更新；若不開放公開權限，改建立權限範圍最小的 API Key（只給該 Database 的文件讀寫）填在上方（key 只存本機，勿外流，勿用全域管理 key）。</li>
+      <li>把 Endpoint、Project ID、Database ID、Collection ID 填回上方並按「儲存設定」；切換雲端後第一次手動選「立即上傳」或「立即下載」，之後即全自動即時同步。</li>
+    </ol>
   </div>
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.5.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料；Supabase 已預設帶入公開專案（URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列資料，勿上傳含個資名冊），可改填自有專案覆蓋、清除設定後回復公開預設。勾選、清冊與人員名冊存放在使用者自己的瀏覽器（localStorage），即時同步跨裝置共用，也可匯出 JSON 備份。清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>公版使用說明（v1.6.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料；雲端即時同步三選一（Supabase／Firebase／Appwrite）；Supabase 已預設帶入公開專案（URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列資料，勿上傳含個資名冊），可改填自有專案或改用 Firebase／Appwrite，清除設定後回復 Supabase 公開預設。勾選、清冊與人員名冊存放在使用者自己的瀏覽器（localStorage），即時同步跨裝置共用，也可匯出 JSON 備份。清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
   <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
@@ -919,7 +1007,7 @@ var INF_SEED = [
 /* ================= 儲存 ================= */
 var LS = {checks:"eh-matrix-checks-v1", exp:"eh-exposure-v1", inf:"eh-infection-v1",
           roster:"eh-roster-v1", freq:"eh-frequency-v1", custom:"eh-custom-items-v1",
-          meta:"eh-sync-meta-v1", supabase:"eh-supabase-settings-v1"};
+          meta:"eh-sync-meta-v1", supabase:"eh-supabase-settings-v1", cloud:"eh-cloud-settings-v1"};
 /* 同步中繼資料：本機修改時間／雲端時間／未上傳旗標。初始載入與套用雲端、匯入資料時抑制標記。 */
 var SYNC_SUPPRESS = true;
 function syncMetaLoad(){
@@ -2374,13 +2462,15 @@ renderInfections();
 </script>
 <script>
 "use strict";
-/* ================= 資料同步：JSON 備份 + Supabase =================
+/* ================= 資料同步：JSON 備份 + 三雲即時同步（Supabase／Firebase／Appwrite） =================
    資料包全包：勾選 checks + 暴露清冊 exposures + 手動項目 customItems（舊 infections 相容） + 人員名冊 personnel
    + 檢查頻率設定 frequencySettings（同步包 version 4）。
    舊備份無 personnel／frequencySettings 欄位時驗證結果為 null，套用時保留現有。
-   Supabase 表 jiankang_state 單列 id='main'，data jsonb 存資料包，updated_at 記時間。
-   預設公開專案 URL + anon key 寫入公版（任何人可讀寫同一列）；自訂設定存本機 localStorage 覆蓋預設，
-   清除自訂設定後回復預設；設定不進備份檔；不收密碼/service_role。 */
+   三雲同一份資料包、同一時間只用一個：Supabase 表 jiankang_state 單列 id='main'（data jsonb）；
+   Firebase Firestore 文件 jiankang_state/main（data 字串）；Appwrite 文件 main（data 字串）。
+   Supabase 預設公開專案 URL + anon key 寫入公版（任何人可讀寫同一列）並保留為預設；
+   自訂設定存本機 localStorage，清除後回復 Supabase 公開預設；設定不進備份檔；不收密碼/service_role。
+   切換雲端／設定後第一次須手動上傳或下載建立基準（meta.provider），之後全自動，避免跨雲覆蓋。 */
 var DEFAULT_SUPABASE = {url:"https://wxnxexkilbhcetmrtdly.supabase.co", anonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4bnhleGtpbGJoY2V0bXJ0ZGx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NzI3ODcsImV4cCI6MjExNDA0ODc4N30.xoCzMNsjoBv-VATkClIJ0DrNQCmUEuvyzbY9PQtISPc"};
 function isDefaultSettings(s){ return !!s && s.url === DEFAULT_SUPABASE.url && s.anonKey === DEFAULT_SUPABASE.anonKey; }
 var PKG_APP = "employee-health-examination";
@@ -2570,6 +2660,7 @@ function applyPackage(pkg, mode, cloudUpdatedAt){
     m.lastSyncAt = new Date().toISOString();
     m.lastDirection = "下載";
     m.dirty = false;
+    if (typeof loadCloud === "function") m.provider = loadCloud().provider;
   } else {
     m.localUpdatedAt = new Date().toISOString();
     m.dirty = true;
@@ -2601,25 +2692,65 @@ function rosterCountCell(personnelArr){
 }
 
 /* ---------- 同步狀態列 ---------- */
-function loadSettings(){
-  var s = load(LS.supabase, null);
-  if (s && typeof s.url === "string" && typeof s.anonKey === "string" && s.url && s.anonKey) return s;
-  return {url:DEFAULT_SUPABASE.url, anonKey:DEFAULT_SUPABASE.anonKey};
+var PROVIDER_LABELS = {supabase:"Supabase", firebase:"Firebase", appwrite:"Appwrite"};
+function defaultCloud(){
+  return {provider:"supabase",
+    supabase:{url:DEFAULT_SUPABASE.url, anonKey:DEFAULT_SUPABASE.anonKey},
+    firebase:{projectId:"", apiKey:""},
+    appwrite:{endpoint:"https://cloud.appwrite.io/v1", projectId:"", databaseId:"", collectionId:"", apiKey:""}};
+}
+function loadCloud(){
+  var cfg = defaultCloud();
+  var legacy = load(LS.supabase, null);
+  if (legacy && typeof legacy.url === "string" && typeof legacy.anonKey === "string" && legacy.url && legacy.anonKey)
+    cfg.supabase = {url:legacy.url, anonKey:legacy.anonKey};
+  var c = load(LS.cloud, null);
+  if (c && typeof c === "object"){
+    if (c.provider === "firebase" || c.provider === "appwrite" || c.provider === "supabase")
+      cfg.provider = c.provider;
+    if (c.firebase && typeof c.firebase === "object")
+      cfg.firebase = {projectId:String(c.firebase.projectId||""), apiKey:String(c.firebase.apiKey||"")};
+    if (c.appwrite && typeof c.appwrite === "object")
+      cfg.appwrite = {endpoint:String(c.appwrite.endpoint||cfg.appwrite.endpoint),
+        projectId:String(c.appwrite.projectId||""), databaseId:String(c.appwrite.databaseId||""),
+        collectionId:String(c.appwrite.collectionId||""), apiKey:String(c.appwrite.apiKey||"")};
+  }
+  return cfg;
+}
+function saveCloud(cfg){
+  try{
+    localStorage.setItem(LS.cloud, JSON.stringify({provider:cfg.provider,
+      firebase:cfg.firebase, appwrite:cfg.appwrite}));
+    localStorage.setItem(LS.supabase, JSON.stringify(cfg.supabase));
+  }catch(e){}
+}
+function loadSettings(){ return loadCloud().supabase; }
+function providerConfigured(cfg){
+  if (cfg.provider === "firebase") return !!(cfg.firebase.projectId && cfg.firebase.apiKey);
+  if (cfg.provider === "appwrite")
+    return !!(cfg.appwrite.endpoint && cfg.appwrite.projectId && cfg.appwrite.databaseId && cfg.appwrite.collectionId);
+  return !!(cfg.supabase.url && cfg.supabase.anonKey);
+}
+function baselineOk(cfg){
+  var m = syncMetaLoad();
+  return m.provider === cfg.provider || (!m.provider && cfg.provider === "supabase");
 }
 function renderSyncStatus(){
   var m = syncMetaLoad();
-  var settings = loadSettings();
+  var cfg = loadCloud();
+  var label = PROVIDER_LABELS[cfg.provider];
+  var isDefault = cfg.provider === "supabase" && isDefaultSettings(cfg.supabase);
   var state;
-  if (!settings) state = "本機模式（未設定雲端）";
-  else if (isDefaultSettings(settings) && cloudCheckState !== "checking" && cloudCheckState !== "error" && !m.dirty && !m.lastSyncAt) state = "公開預設專案（可更換）";
-  else if (cloudCheckState === "checking") state = "已設定，檢查雲端中…";
-  else if (cloudCheckState === "error") state = "已設定，雲端連線失敗";
-  else if (m.dirty) state = "有未上傳變更";
+  if (!providerConfigured(cfg)) state = label + " 尚未完成設定";
+  else if (!baselineOk(cfg)) state = "已切換至 " + label + "，請先手動上傳或下載";
+  else if (isDefault && cloudCheckState !== "checking" && cloudCheckState !== "error" && !m.dirty && !m.lastSyncAt) state = "Supabase 公開預設專案（可更換）";
+  else if (cloudCheckState === "checking") state = label + " 已設定，檢查雲端中…";
+  else if (cloudCheckState === "error") state = label + " 已設定，雲端連線失敗";
+  else if (m.dirty) state = "有未上傳變更（" + label + "）";
   else if (checkedCloudAt && m.cloudUpdatedAt && checkedCloudAt !== m.cloudUpdatedAt)
-    state = "雲端有新資料，建議下載";
-  else if (checkedCloudAt && !m.lastSyncAt) state = "雲端已有資料，尚未同步";
-  else if (m.lastSyncAt) state = "即時同步中（每10秒自動更新）";
-  else state = "即時同步中（每10秒自動更新）";
+    state = label + " 雲端有新資料，建議下載";
+  else if (checkedCloudAt && !m.lastSyncAt) state = label + " 雲端已有資料，尚未同步";
+  else state = label + " 即時同步中（每10秒自動更新）";
   document.getElementById("sync-state").textContent = state;
   document.getElementById("sync-local-time").textContent = fmtTime(m.localUpdatedAt);
   document.getElementById("sync-cloud-time").textContent =
@@ -2628,11 +2759,9 @@ function renderSyncStatus(){
     ? fmtTime(m.lastSyncAt) + (m.lastDirection ? "（" + m.lastDirection + "）" : "") : "—";
   document.getElementById("backup-counts").innerHTML =
     "目前資料：" + countsHtml(checks, exposures, customItems, personnel, frequencySettings);
-  document.getElementById("sync-notice").innerHTML = settings
-    ? (isDefaultSettings(settings)
-        ? "資料存本機＋<b>Supabase 公開預設專案</b>（任何人可讀寫同一列，勿上傳個資；可改填自有專案）"
-        : "資料存本機＋<b>Supabase 雲端同步已設定（自訂專案）</b>")
-    : "資料預設存<b>本機瀏覽器</b>";
+  document.getElementById("sync-notice").innerHTML = isDefault
+    ? "資料存本機＋<b>Supabase 公開預設專案</b>（任何人可讀寫同一列，勿上傳個資；可改填自有專案或改用 Firebase／Appwrite）"
+    : "資料存本機＋<b>" + label + " 雲端同步已設定（自訂專案）</b>";
 }
 
 /* ---------- A. JSON 匯出／匯入 ---------- */
@@ -2713,7 +2842,7 @@ document.getElementById("import-preview").addEventListener("click", function(e){
     applyPackage(pkg, "import");
     setMsg("json-msg", "ok", "<b>匯入完成</b>：" + esc(name) + "（" +
       countsHtml(pkg.checks, pkg.exposures, pkg.customItems||[], pkg.personnel, pkg.frequencySettings) + "），已覆蓋本機資料。" +
-      (loadSettings() ? "雲端尚未更新，如需同步請按「上傳至雲端」。" : ""));
+      (loadSettings() ? "雲端尚未更新，即時同步將自動上傳；也可按「立即上傳」。" : ""));
   }
   if (e.target.id === "import-cancel"){
     pendingImport = null;
@@ -2723,7 +2852,8 @@ document.getElementById("import-preview").addEventListener("click", function(e){
   }
 });
 
-/* ---------- B. Supabase 設定 ---------- */
+/* ---------- B. 三雲設定（Supabase 預設保留／Firebase／Appwrite） ---------- */
+var uiProvider = "supabase";
 function keyRole(key){
   var parts = key.split(".");
   if (parts.length !== 3) return "";
@@ -2734,9 +2864,35 @@ function keyRole(key){
     return payload.role || "";
   }catch(e){ return ""; }
 }
-function validateSettingsInput(){
-  var urlRaw = document.getElementById("sb-url").value.replace(/\s+/g, "");
-  var key = document.getElementById("sb-key").value.replace(/\s+/g, "");
+function fieldVal(id){ return document.getElementById(id).value.replace(/\s+/g, ""); }
+function validateProviderInput(provider){
+  if (provider === "firebase"){
+    var pid = fieldVal("fb-project"), fkey = fieldVal("fb-key");
+    if (!pid) return {error:"請填 Firebase Project ID。"};
+    if (!/^[a-z0-9-]+$/i.test(pid)) return {error:"Firebase Project ID 格式不正確（英數字與連字號）。"};
+    if (!fkey) return {error:"請填 Firebase Web API Key。"};
+    if (fkey.length < 20) return {error:"Web API Key 長度異常，請確認是否完整複製（也不要填登入密碼）。"};
+    return {values:{projectId:pid, apiKey:fkey}};
+  }
+  if (provider === "appwrite"){
+    var epRaw = fieldVal("aw-endpoint"), apid = fieldVal("aw-project"),
+        dbid = fieldVal("aw-db"), colid = fieldVal("aw-col"), akey = fieldVal("aw-key");
+    if (!epRaw) return {error:"請填 Appwrite Endpoint。"};
+    var ep;
+    try{ ep = new URL(epRaw); }
+    catch(e){ return {error:"Appwrite Endpoint 格式不正確，應如 https://cloud.appwrite.io/v1"}; }
+    var epLocal = (ep.hostname === "localhost" || ep.hostname === "127.0.0.1");
+    if (ep.protocol !== "https:" && !epLocal) return {error:"Appwrite Endpoint 必須是 https 開頭。"};
+    if (ep.username || ep.password) return {error:"Endpoint 不應含帳號密碼，請只填服務網址。"};
+    var ids = [["Project ID", apid], ["Database ID", dbid], ["Collection ID", colid]];
+    for (var i = 0; i < ids.length; i++){
+      if (!ids[i][1]) return {error:"請填 Appwrite " + ids[i][0] + "。"};
+      if (!/^[A-Za-z0-9._-]+$/.test(ids[i][1])) return {error:"Appwrite " + ids[i][0] + " 格式不正確。"};
+    }
+    return {values:{endpoint:ep.origin + ep.pathname.replace(/\/+$/, ""),
+      projectId:apid, databaseId:dbid, collectionId:colid, apiKey:akey}};
+  }
+  var urlRaw = fieldVal("sb-url"), key = fieldVal("sb-key");
   if (!urlRaw) return {error:"請填 Project URL。"};
   if (!key) return {error:"請填 anon public key。"};
   var u;
@@ -2754,13 +2910,21 @@ function validateSettingsInput(){
     return {error:"這把金鑰的角色是 " + role + "，不是 anon，請改填 anon public key。"};
   if (key.length < 20)
     return {error:"anon key 長度異常，請確認是否完整複製（也不要填登入密碼）。"};
-  return {settings:{url:u.origin, anonKey:key}};
+  return {values:{url:u.origin, anonKey:key}};
 }
+function configFromInputs(){
+  var v = validateProviderInput(uiProvider);
+  if (v.error) return v;
+  var cfg = loadCloud();
+  cfg.provider = uiProvider;
+  cfg[uiProvider] = v.values;
+  return {cfg:cfg};
+}
+function sameConfig(a, b){ return JSON.stringify(a) === JSON.stringify(b); }
 function inputsDifferFromSaved(){
-  var s = loadSettings();
-  if (!s) return true;
-  return document.getElementById("sb-url").value.trim().replace(/\/+$/, "") !== s.url ||
-         document.getElementById("sb-key").value.trim() !== s.anonKey;
+  var r = configFromInputs();
+  if (r.error) return true;
+  return !sameConfig(r.cfg, loadCloud());
 }
 function setSbBusy(b){
   sbBusy = b;
@@ -2768,6 +2932,38 @@ function setSbBusy(b){
     document.getElementById(id).disabled = b;
   });
 }
+function fillCloudInputs(cfg){
+  document.getElementById("sb-url").value = cfg.supabase.url;
+  document.getElementById("sb-key").value = cfg.supabase.anonKey;
+  document.getElementById("fb-project").value = cfg.firebase.projectId;
+  document.getElementById("fb-key").value = cfg.firebase.apiKey;
+  document.getElementById("aw-endpoint").value = cfg.appwrite.endpoint;
+  document.getElementById("aw-project").value = cfg.appwrite.projectId;
+  document.getElementById("aw-db").value = cfg.appwrite.databaseId;
+  document.getElementById("aw-col").value = cfg.appwrite.collectionId;
+  document.getElementById("aw-key").value = cfg.appwrite.apiKey;
+}
+function showProvider(provider){
+  uiProvider = provider;
+  ["supabase","firebase","appwrite"].forEach(function(p){
+    document.getElementById("fields-" + p).hidden = p !== provider;
+    document.getElementById("setup-" + p).hidden = p !== provider;
+  });
+  document.querySelectorAll(".provider-tabs button").forEach(function(btn){
+    btn.setAttribute("aria-pressed", btn.getAttribute("data-provider") === provider ? "true" : "false");
+  });
+}
+document.querySelectorAll(".provider-tabs button").forEach(function(btn){
+  btn.addEventListener("click", function(){ showProvider(btn.getAttribute("data-provider")); });
+});
+document.querySelectorAll("[data-key-toggle]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var input = document.getElementById(btn.getAttribute("data-key-toggle"));
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = show ? "隱藏" : "顯示";
+  });
+});
 document.getElementById("btn-key-toggle").addEventListener("click", function(){
   var input = document.getElementById("sb-key");
   var show = input.type === "password";
@@ -2775,19 +2971,25 @@ document.getElementById("btn-key-toggle").addEventListener("click", function(){
   this.textContent = show ? "隱藏" : "顯示";
 });
 document.getElementById("btn-sb-save").addEventListener("click", function(){
-  var v = validateSettingsInput();
-  if (v.error){ setMsg("sync-msg", "err", "<b>設定未儲存</b>：" + esc(v.error)); return; }
-  var prev = loadSettings();
-  try{ localStorage.setItem(LS.supabase, JSON.stringify(v.settings)); }catch(e){}
-  if (!prev || prev.url !== v.settings.url || prev.anonKey !== v.settings.anonKey){
+  var r = configFromInputs();
+  if (r.error){ setMsg("sync-msg", "err", "<b>設定未儲存</b>：" + esc(r.error)); return; }
+  var prev = loadCloud();
+  var changed = !sameConfig(prev, r.cfg);
+  saveCloud(r.cfg);
+  if (changed){
     var m = syncMetaLoad();
     m.cloudUpdatedAt = null; m.lastSyncAt = null; m.lastDirection = "";
+    m.provider = null; /* 新雲端／新設定：第一次手動上傳或下載建立基準 */
     syncMetaSave(m);
     checkedCloudAt = null; cloudCheckState = "";
   }
-  document.getElementById("sb-url").value = v.settings.url;
+  fillCloudInputs(r.cfg);
   renderSyncStatus();
-  setMsg("sync-msg", "ok", isDefaultSettings(v.settings) ? "<b>已儲存公開預設專案</b>。提醒：任何人可讀寫雲端同一列資料，勿上傳含個資名冊；下一步按「連線測試」確認。" : "<b>自訂設定已儲存於本機瀏覽器</b>，已覆蓋公開預設。下一步按「連線測試」確認，再上傳或下載。");
+  var label = PROVIDER_LABELS[r.cfg.provider];
+  var isDefault = r.cfg.provider === "supabase" && isDefaultSettings(r.cfg.supabase);
+  setMsg("sync-msg", "ok", isDefault
+    ? "<b>已儲存 Supabase 公開預設專案</b>。提醒：任何人可讀寫雲端同一列資料，勿上傳含個資名冊；下一步按「連線測試」確認，再手動上傳或下載建立基準。"
+    : "<b>" + label + " 設定已儲存於本機瀏覽器</b>。下一步按「連線測試」確認，再手動按「立即上傳」或「立即下載」建立基準，之後即全自動即時同步。");
 });
 document.getElementById("btn-sb-clear").addEventListener("click", function(){
   var btn = this;
@@ -2801,34 +3003,32 @@ document.getElementById("btn-sb-clear").addEventListener("click", function(){
   }
   clearTimeout(clearTimer); clearArmed = false;
   btn.textContent = "清除設定";
-  try{ localStorage.removeItem(LS.supabase); }catch(e){}
-  document.getElementById("sb-url").value = DEFAULT_SUPABASE.url;
-  document.getElementById("sb-key").value = DEFAULT_SUPABASE.anonKey;
+  try{
+    localStorage.removeItem(LS.supabase);
+    localStorage.removeItem(LS.cloud);
+  }catch(e){}
+  var cfg = loadCloud(); /* 回復 Supabase 公開預設 */
+  fillCloudInputs(cfg);
+  showProvider("supabase");
   var m = syncMetaLoad();
   m.cloudUpdatedAt = null; m.lastSyncAt = null; m.lastDirection = "";
+  m.provider = "__cleared__"; /* 暫停自動同步，避免預設雲端直接覆蓋本機 */
   syncMetaSave(m);
   checkedCloudAt = null; cloudCheckState = "";
   renderSyncStatus();
-  setMsg("sync-msg", "warn", "<b>自訂設定已清除，已回復公開預設專案</b>（不是空白／本機模式）；任何人可讀寫雲端同一列資料。本機資料與雲端資料都不受影響。");
+  setMsg("sync-msg", "warn", "<b>自訂雲端設定已清除，已回復 Supabase 公開預設專案</b>（不是空白／本機模式）；任何人可讀寫雲端同一列資料。自動同步已暫停，請手動按「立即上傳」或「立即下載」建立基準後恢復。本機資料與雲端資料都不受影響。");
 });
 
-/* ---------- Supabase REST ---------- */
-function supaRequest(settings, path, method, body, prefer){
-  var headers = {
-    "apikey": settings.anonKey,
-    "Authorization": "Bearer " + settings.anonKey,
-    "Accept": "application/json"
-  };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-  if (prefer) headers["Prefer"] = prefer;
+/* ---------- 三雲 REST ---------- */
+function httpRequest(url, method, headers, body){
   var controller = ("AbortController" in window) ? new AbortController() : null;
   var timer = controller ? setTimeout(function(){ controller.abort(); }, 15000) : null;
-  return fetch(settings.url + path, {
-    method: method,
-    mode: "cors",
-    cache: "no-store",
-    credentials: "omit",
-    headers: headers,
+  var h = {"Accept":"application/json"};
+  Object.keys(headers || {}).forEach(function(k){ h[k] = headers[k]; });
+  if (body !== undefined) h["Content-Type"] = "application/json";
+  return fetch(url, {
+    method: method, mode: "cors", cache: "no-store", credentials: "omit",
+    headers: h,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     signal: controller ? controller.signal : undefined
   }).then(function(res){
@@ -2843,53 +3043,153 @@ function supaRequest(settings, path, method, body, prefer){
     throw err;
   });
 }
-function describeHttp(res){
-  var detail = "";
-  if (isObj(res.body)) detail = [res.body.message, res.body.hint].filter(Boolean).join("；") || res.body.code || "";
-  if (res.status === 401 || res.status === 403)
-    return "金鑰或權限不符（HTTP " + res.status + "）：請確認填的是 anon public key，且已完整執行下方建表 SQL（含 grant 授權與存取政策，缺 grant 會 permission denied）。" + (detail ? " 伺服器訊息：" + detail : "");
-  if (res.status === 404)
-    return "找不到資料表 jiankang_state（HTTP 404）：請先在 Supabase SQL Editor 執行下方建表 SQL。";
-  return "雲端回應錯誤（HTTP " + res.status + "）" + (detail ? "：" + detail : "") + "。";
+function errDetail(body){
+  if (isObj(body)){
+    if (isObj(body.error) && body.error.message) return String(body.error.message);
+    return [body.message, body.hint].filter(Boolean).join("；") || body.code || "";
+  }
+  return "";
 }
-function networkErrorText(err){
+function describeHttp(res, provider){
+  var label = PROVIDER_LABELS[provider] || provider;
+  var detail = errDetail(res.body);
+  if (provider === "supabase"){
+    if (res.status === 401 || res.status === 403)
+      return "金鑰或權限不符（HTTP " + res.status + "）：請確認填的是 anon public key，且已完整執行下方建表 SQL（含 grant 授權與存取政策，缺 grant 會 permission denied）。" + (detail ? " 伺服器訊息：" + detail : "");
+    if (res.status === 404)
+      return "找不到資料表 jiankang_state（HTTP 404）：請先在 Supabase SQL Editor 執行下方建表 SQL。";
+  }
+  if (provider === "firebase" && (res.status === 401 || res.status === 403))
+    return "Firebase 拒絕存取（HTTP " + res.status + "）：請確認 Firestore 規則已發布且允許 jiankang_state/main 讀寫、Project ID 與 Web API Key 正確。" + (detail ? " 伺服器訊息：" + detail : "");
+  if (provider === "appwrite" && (res.status === 401 || res.status === 403))
+    return "Appwrite 拒絕存取（HTTP " + res.status + "）：請確認 Collection 權限允許讀／建立／更新（或填最小權限 API Key），且 Project ID 正確。" + (detail ? " 伺服器訊息：" + detail : "");
+  return label + " 回應錯誤（HTTP " + res.status + "）" + (detail ? "：" + detail : "") + "。";
+}
+function networkErrorText(err, provider){
+  var label = PROVIDER_LABELS[provider] || "雲端";
   if (err && err.name === "AbortError") return "連線逾時，請確認網路後再試。";
-  return "無法連上 Supabase（" + ((err && err.message) || "Failed to fetch") + "）：請確認 Project URL 正確、裝置已連網；若在內嵌預覽／私人空間開啟，外部連線可能被封鎖，請改用公版網頁版開啟再試。";
+  if (err && err.cloudFormat) return err.cloudFormat;
+  return "無法連上 " + label + "（" + ((err && err.message) || "Failed to fetch") + "）：請確認設定正確、裝置已連網" +
+    (provider === "appwrite" ? "，且已在 Appwrite 專案加入本頁的 Web 平台（CORS）" : "") +
+    "；若在內嵌預覽／私人空間開啟，外部連線可能被封鎖，請改用公版網頁版開啟再試。";
 }
-var REST_ROW = "/rest/v1/jiankang_state?id=eq.main";
 function isEmptyCloudData(d){ return !d || (isObj(d) && Object.keys(d).length === 0); }
+function parseCloudDataString(text, provider){
+  try{ return JSON.parse(text || "{}"); }
+  catch(e){
+    var err = new Error("format");
+    err.cloudFormat = PROVIDER_LABELS[provider] + " 雲端資料不是有效的 JSON，未套用，本機資料未更動。";
+    throw err;
+  }
+}
+/* 回傳 {data, updatedAt} 或 null（雲端尚無資料）；錯誤 throw {http} 或網路錯誤 */
+function cloudFetch(cfg){
+  if (cfg.provider === "firebase"){
+    var furl = "https://firestore.googleapis.com/v1/projects/" +
+      encodeURIComponent(cfg.firebase.projectId) +
+      "/databases/(default)/documents/jiankang_state/main?key=" +
+      encodeURIComponent(cfg.firebase.apiKey);
+    return httpRequest(furl, "GET").then(function(res){
+      if (res.status === 404) return null;
+      if (!res.ok) throw {http:res, provider:"firebase"};
+      var fields = (isObj(res.body) && isObj(res.body.fields)) ? res.body.fields : {};
+      var data = parseCloudDataString(fields.data && fields.data.stringValue, "firebase");
+      if (isEmptyCloudData(data)) return null;
+      return {data:data, updatedAt:(fields.updatedAt && fields.updatedAt.stringValue) || ""};
+    });
+  }
+  if (cfg.provider === "appwrite"){
+    var aurl = cfg.appwrite.endpoint + "/databases/" + encodeURIComponent(cfg.appwrite.databaseId) +
+      "/collections/" + encodeURIComponent(cfg.appwrite.collectionId) + "/documents/main";
+    var ah = {"X-Appwrite-Project": cfg.appwrite.projectId};
+    if (cfg.appwrite.apiKey) ah["X-Appwrite-Key"] = cfg.appwrite.apiKey;
+    return httpRequest(aurl, "GET", ah).then(function(res){
+      if (res.status === 404) return null;
+      if (!res.ok) throw {http:res, provider:"appwrite"};
+      var data = parseCloudDataString(isObj(res.body) ? res.body.data : "", "appwrite");
+      if (isEmptyCloudData(data)) return null;
+      return {data:data, updatedAt:(isObj(res.body) && res.body.updated_at) || ""};
+    });
+  }
+  var s = cfg.supabase;
+  return httpRequest(s.url + "/rest/v1/jiankang_state?id=eq.main&select=id,data,updated_at", "GET",
+    {"apikey":s.anonKey, "Authorization":"Bearer " + s.anonKey}).then(function(res){
+    if (!res.ok) throw {http:res, provider:"supabase"};
+    var row = Array.isArray(res.body) ? res.body[0] : null;
+    if (!row || isEmptyCloudData(row.data)) return null;
+    return {data:row.data, updatedAt:row.updated_at || ""};
+  });
+}
+/* 回傳雲端 updatedAt */
+function cloudPush(cfg, pkg, nowIso){
+  if (cfg.provider === "firebase"){
+    var furl = "https://firestore.googleapis.com/v1/projects/" +
+      encodeURIComponent(cfg.firebase.projectId) +
+      "/databases/(default)/documents/jiankang_state/main?key=" +
+      encodeURIComponent(cfg.firebase.apiKey);
+    return httpRequest(furl, "PATCH", null, {fields:{
+      data:{stringValue:JSON.stringify(pkg)}, updatedAt:{stringValue:nowIso}}})
+      .then(function(res){
+        if (!res.ok){
+          var e = {http:res, provider:"firebase"};
+          if (res.status === 400) e.extra = "Firestore 單一文件上限 1 MiB，資料過大時請改用 Supabase／Appwrite 或 JSON 備份。";
+          throw e;
+        }
+        return nowIso;
+      });
+  }
+  if (cfg.provider === "appwrite"){
+    var base = cfg.appwrite.endpoint + "/databases/" + encodeURIComponent(cfg.appwrite.databaseId) +
+      "/collections/" + encodeURIComponent(cfg.appwrite.collectionId) + "/documents";
+    var ah = {"X-Appwrite-Project": cfg.appwrite.projectId};
+    if (cfg.appwrite.apiKey) ah["X-Appwrite-Key"] = cfg.appwrite.apiKey;
+    var payload = {data:JSON.stringify(pkg), updated_at:nowIso};
+    return httpRequest(base + "/main", "PATCH", ah, {data:payload}).then(function(res){
+      if (res.ok) return nowIso;
+      if (res.status !== 404) throw {http:res, provider:"appwrite",
+        extra:"請確認 Collection 已建立 data（字串，容量足夠）與 updated_at（字串）屬性。"};
+      return httpRequest(base, "POST", ah, {documentId:"main", data:payload}).then(function(post){
+        if (!post.ok) throw {http:post, provider:"appwrite",
+          extra:"請確認 Collection 已建立 data（字串，容量足夠）與 updated_at（字串）屬性，且權限允許建立文件。"};
+        return nowIso;
+      });
+    });
+  }
+  var s = cfg.supabase;
+  return httpRequest(s.url + "/rest/v1/jiankang_state?on_conflict=id", "POST",
+    {"apikey":s.anonKey, "Authorization":"Bearer " + s.anonKey,
+     "Prefer":"resolution=merge-duplicates,return=representation"},
+    {id:"main", data:pkg, updated_at:nowIso}).then(function(res){
+    if (!res.ok) throw {http:res, provider:"supabase"};
+    var saved = Array.isArray(res.body) ? res.body[0] : null;
+    return (saved && saved.updated_at) || nowIso;
+  });
+}
+function syncErrorText(err, cfg){
+  if (err && err.http)
+    return describeHttp(err.http, err.provider || cfg.provider) + (err.extra || "");
+  return networkErrorText(err, cfg.provider);
+}
 
 document.getElementById("btn-sb-test").addEventListener("click", function(){
   if (sbBusy) return;
-  var v = validateSettingsInput();
-  if (v.error){ setMsg("sync-msg", "err", "<b>無法測試</b>：" + esc(v.error)); return; }
+  var r = configFromInputs();
+  if (r.error){ setMsg("sync-msg", "err", "<b>無法測試</b>：" + esc(r.error)); return; }
+  var cfg = r.cfg, saved = !inputsDifferFromSaved();
   setSbBusy(true);
-  setMsg("sync-msg", "warn", "連線測試中…");
-  supaRequest(v.settings, REST_ROW + "&select=id,data,updated_at", "GET")
-    .then(function(res){
-      if (!res.ok){
-        if (!inputsDifferFromSaved()) cloudCheckState = "error";
-        setMsg("sync-msg", "err", "<b>連線失敗</b>：" + esc(describeHttp(res)));
-        return;
-      }
-      var row = Array.isArray(res.body) ? res.body[0] : null;
-      if (row && isEmptyCloudData(row.data)) row = null;
-      if (!inputsDifferFromSaved()){
-        checkedCloudAt = row ? row.updated_at : null;
-        cloudCheckState = "ok";
-      }
-      setMsg("sync-msg", "ok", "<b>連線成功</b>。" + (row
-        ? "雲端已有資料，最後更新 " + esc(fmtTime(row.updated_at)) + "。"
-        : "雲端尚無資料，按「上傳至雲端」即可建立。") +
-        (inputsDifferFromSaved() ? "（設定尚未儲存，儲存後才能上傳／下載）" : ""));
-      renderSyncStatus();
-    })
-    .catch(function(err){
-      if (!inputsDifferFromSaved()) cloudCheckState = "error";
-      setMsg("sync-msg", "err", "<b>連線失敗</b>：" + esc(networkErrorText(err)));
-      renderSyncStatus();
-    })
-    .then(function(){ setSbBusy(false); });
+  setMsg("sync-msg", "warn", PROVIDER_LABELS[cfg.provider] + " 連線測試中…");
+  cloudFetch(cfg).then(function(row){
+    if (saved){ checkedCloudAt = row ? row.updatedAt : null; cloudCheckState = "ok"; }
+    setMsg("sync-msg", "ok", "<b>連線成功</b>（" + PROVIDER_LABELS[cfg.provider] + "）。" + (row
+      ? "雲端已有資料，最後更新 " + esc(fmtTime(row.updatedAt)) + "。"
+      : "雲端尚無資料，按「立即上傳」即可建立。") +
+      (saved ? "" : "（設定尚未儲存，儲存後才能上傳／下載）"));
+    renderSyncStatus();
+  }).catch(function(err){
+    if (saved) cloudCheckState = "error";
+    setMsg("sync-msg", "err", "<b>連線失敗</b>：" + esc(syncErrorText(err, cfg)));
+    renderSyncStatus();
+  }).then(function(){ setSbBusy(false); });
 });
 
 /* ---------- 衝突提示 ---------- */
@@ -2926,204 +3226,183 @@ function timeTable(localIso, cloudIso){
 
 /* ---------- 上傳／下載 ---------- */
 function requireSavedSettings(){
-  var s = loadSettings();
-  if (!s){
-    setMsg("sync-msg", "err", "<b>尚未設定雲端</b>：請先填 Project URL 與 anon key 並儲存設定；未設定時資料只存本機。");
+  var cfg = loadCloud();
+  if (!providerConfigured(cfg)){
+    setMsg("sync-msg", "err", "<b>" + PROVIDER_LABELS[cfg.provider] + " 尚未完成設定</b>：請填妥上方欄位並按「儲存設定」。");
     return null;
   }
   if (inputsDifferFromSaved()){
     setMsg("sync-msg", "warn", "<b>設定欄位已修改但尚未儲存</b>：請先按「儲存設定」，再上傳或下載。");
     return null;
   }
-  return s;
+  return cfg;
+}
+function markSynced(cfg, cloudAt, direction){
+  var m = syncMetaLoad();
+  m.cloudUpdatedAt = cloudAt;
+  m.lastSyncAt = new Date().toISOString();
+  m.lastDirection = direction;
+  m.dirty = false;
+  m.provider = cfg.provider;
+  syncMetaSave(m);
+  checkedCloudAt = cloudAt;
+  cloudCheckState = "ok";
 }
 function doUpload(force){
   if (sbBusy) return;
-  var settings = requireSavedSettings();
-  if (!settings) return;
+  var cfg = requireSavedSettings();
+  if (!cfg) return;
   setSbBusy(true);
   setMsg("sync-msg", "warn", "上傳前檢查雲端版本中…");
-  supaRequest(settings, REST_ROW + "&select=id,data,updated_at", "GET")
-    .then(function(res){
-      if (!res.ok) throw {http:res};
-      var row = Array.isArray(res.body) ? res.body[0] : null;
-      if (row && isEmptyCloudData(row.data)) row = null;
-      var m = syncMetaLoad();
-      if (row && !force){
-        var reasons = [];
-        if (!m.lastSyncAt && !m.cloudUpdatedAt)
-          reasons.push("雲端已有資料，但本機尚未與這個專案同步過");
-        else if (m.cloudUpdatedAt && row.updated_at !== m.cloudUpdatedAt)
-          reasons.push("雲端資料在你上次同步後已被更新（可能其他裝置或人員改過）");
-        if (m.localUpdatedAt && Date.parse(row.updated_at) > Date.parse(m.localUpdatedAt))
-          reasons.push("雲端時間比本機最後修改新");
-        if (reasons.length){
-          setSbBusy(false);
-          showConflict("上傳衝突：雲端可能有較新的資料",
-            "<div>" + reasons.map(esc).join("；") + "。直接上傳將覆蓋雲端資料。</div>" +
-            timeTable(m.localUpdatedAt, row.updated_at),
-            "仍覆蓋上傳", function(){ doUpload(true); },
-            "先下載雲端", function(){ doDownload(false); });
-          setMsg("sync-msg", "warn", "<b>偵測到衝突</b>，請在上方確認要覆蓋上傳或先下載雲端。");
-          return null;
-        }
+  cloudFetch(cfg).then(function(row){
+    var m = syncMetaLoad();
+    if (row && !force){
+      var reasons = [];
+      if (!baselineOk(cfg))
+        reasons.push("這台裝置尚未與目前的 " + PROVIDER_LABELS[cfg.provider] + " 設定同步過（切換雲端後第一次）");
+      else if (m.cloudUpdatedAt && row.updatedAt !== m.cloudUpdatedAt)
+        reasons.push("雲端資料在你上次同步後已被更新（可能其他裝置或人員改過）");
+      if (m.localUpdatedAt && Date.parse(row.updatedAt) > Date.parse(m.localUpdatedAt))
+        reasons.push("雲端時間比本機最後修改新");
+      if (reasons.length){
+        setSbBusy(false);
+        showConflict("上傳衝突：雲端可能有較新的資料",
+          "<div>" + reasons.map(esc).join("；") + "。直接上傳將覆蓋雲端資料。</div>" +
+          timeTable(m.localUpdatedAt, row.updatedAt),
+          "仍覆蓋上傳", function(){ doUpload(true); },
+          "先下載雲端", function(){ doDownload(false); });
+        setMsg("sync-msg", "warn", "<b>偵測到衝突</b>，請在上方確認要覆蓋上傳或先下載雲端。");
+        return null;
       }
-      var pkg = buildPackage();
-      var nowIso = new Date().toISOString();
-      return supaRequest(settings, "/rest/v1/jiankang_state?on_conflict=id", "POST",
-        {id:"main", data:pkg, updated_at:nowIso},
-        "resolution=merge-duplicates,return=representation")
-        .then(function(up){
-          if (!up.ok) throw {http:up};
-          var saved = Array.isArray(up.body) ? up.body[0] : null;
-          var cloudAt = (saved && saved.updated_at) || nowIso;
-          var mm = syncMetaLoad();
-          mm.cloudUpdatedAt = cloudAt;
-          mm.lastSyncAt = new Date().toISOString();
-          mm.lastDirection = "上傳";
-          mm.dirty = false;
-          syncMetaSave(mm);
-          checkedCloudAt = cloudAt;
-          cloudCheckState = "ok";
-          renderSyncStatus();
-          setMsg("sync-msg", "ok", "<b>上傳成功</b>：雲端最後更新 " + esc(fmtTime(cloudAt)) +
-            "（" + countsHtml(pkg.checks, pkg.exposures, pkg.customItems||[], pkg.personnel, pkg.frequencySettings) + "）。其他裝置下載即可取得這份資料。");
-        });
-    })
-    .catch(function(err){
-      cloudCheckState = "error";
+    }
+    var pkg = buildPackage();
+    var nowIso = new Date().toISOString();
+    return cloudPush(cfg, pkg, nowIso).then(function(cloudAt){
+      markSynced(cfg, cloudAt, "上傳");
       renderSyncStatus();
-      setMsg("sync-msg", "err", "<b>上傳失敗</b>：" +
-        esc(err && err.http ? describeHttp(err.http) : networkErrorText(err)) +
-        "本機資料未受影響。");
-    })
-    .then(function(){ setSbBusy(false); });
+      setMsg("sync-msg", "ok", "<b>上傳成功</b>（" + PROVIDER_LABELS[cfg.provider] + "）：雲端最後更新 " + esc(fmtTime(cloudAt)) +
+        "（" + countsHtml(pkg.checks, pkg.exposures, pkg.customItems||[], pkg.personnel, pkg.frequencySettings) + "）。即時同步已啟用，其他裝置將自動取得這份資料。");
+    });
+  }).catch(function(err){
+    cloudCheckState = "error";
+    renderSyncStatus();
+    setMsg("sync-msg", "err", "<b>上傳失敗</b>：" + esc(syncErrorText(err, cfg)) + "本機資料未受影響。");
+  }).then(function(){ setSbBusy(false); });
 }
 function doDownload(force){
   if (sbBusy) return;
-  var settings = requireSavedSettings();
-  if (!settings) return;
+  var cfg = requireSavedSettings();
+  if (!cfg) return;
   setSbBusy(true);
   setMsg("sync-msg", "warn", "下載前檢查雲端版本中…");
-  supaRequest(settings, REST_ROW + "&select=id,data,updated_at", "GET")
-    .then(function(res){
-      if (!res.ok) throw {http:res};
-      var row = Array.isArray(res.body) ? res.body[0] : null;
-      if (!row || isEmptyCloudData(row.data)){
-        checkedCloudAt = null; cloudCheckState = "ok";
-        renderSyncStatus();
-        setMsg("sync-msg", "warn", "<b>雲端尚無資料</b>：請先在有資料的裝置按「上傳至雲端」，再回來下載。");
-        return;
-      }
-      var v = validatePackage(row.data);
-      if (!v.ok){
-        setMsg("sync-msg", "err", "<b>雲端資料格式驗證未通過，未下載</b>：" +
-          v.errors.map(esc).join("；") + "。本機資料未更動。");
-        return;
-      }
-      var m = syncMetaLoad();
-      var localNewer = m.localUpdatedAt &&
-        Date.parse(m.localUpdatedAt) > Date.parse(row.updated_at);
-      if (!force && (m.dirty || localNewer)){
-        setSbBusy(false);
-        var reasons = [];
-        if (m.dirty) reasons.push("本機有尚未上傳的變更");
-        if (localNewer) reasons.push("本機最後修改時間比雲端新");
-        showConflict("下載衝突：本機資料較新",
-          "<div>" + reasons.join("；") + "。直接下載將覆蓋本機資料。</div>" +
-          timeTable(m.localUpdatedAt, row.updated_at) +
-          "<table><tr><th></th><th>目前本機</th><th>雲端內容</th></tr>" +
-          "<tr><td>對照表勾選</td><td>" + countChecked(checks) + " 格</td><td>" + countChecked(v.pkg.checks) + " 格</td></tr>" +
-          "<tr><td>特殊暴露清冊</td><td>" + exposures.length + " 筆</td><td>" + v.pkg.exposures.length + " 筆</td></tr>" +
-          "<tr><td>手動新增項目</td><td>" + customItems.length + " 項</td><td>" + (v.pkg.customItems||[]).length + " 項</td></tr>" +
-          "<tr><td>人員名冊</td><td>" + personnel.length + " 人</td><td>" + rosterCountCell(v.pkg.personnel) + "</td></tr></table>",
-          "確認覆蓋下載", function(){ doDownload(true); },
-          "先上傳本機", function(){ doUpload(false); });
-        setMsg("sync-msg", "warn", "<b>偵測到衝突</b>，請在上方確認要覆蓋下載或先上傳本機。");
-        return;
-      }
-      applyPackage(v.pkg, "download", row.updated_at);
-      checkedCloudAt = row.updated_at;
-      cloudCheckState = "ok";
+  cloudFetch(cfg).then(function(row){
+    if (!row){
+      checkedCloudAt = null; cloudCheckState = "ok";
       renderSyncStatus();
-      setMsg("sync-msg", "ok", "<b>下載成功</b>：已套用雲端資料（雲端最後更新 " +
-        esc(fmtTime(row.updated_at)) + "；" +
-        countsHtml(v.pkg.checks, v.pkg.exposures, v.pkg.customItems||[], v.pkg.personnel, v.pkg.frequencySettings) + "）。");
-    })
-    .catch(function(err){
-      cloudCheckState = "error";
-      renderSyncStatus();
-      setMsg("sync-msg", "err", "<b>下載失敗</b>：" +
-        esc(err && err.http ? describeHttp(err.http) : networkErrorText(err)) +
-        "本機資料未受影響。");
-    })
-    .then(function(){ setSbBusy(false); });
+      setMsg("sync-msg", "warn", "<b>雲端尚無資料</b>：請先在有資料的裝置按「立即上傳」，再回來下載。");
+      return;
+    }
+    var v = validatePackage(row.data);
+    if (!v.ok){
+      setMsg("sync-msg", "err", "<b>雲端資料格式驗證未通過，未下載</b>：" +
+        v.errors.map(esc).join("；") + "。本機資料未更動。");
+      return;
+    }
+    var m = syncMetaLoad();
+    var localNewer = m.localUpdatedAt &&
+      Date.parse(m.localUpdatedAt) > Date.parse(row.updatedAt);
+    if (!force && (m.dirty || localNewer || !baselineOk(cfg))){
+      setSbBusy(false);
+      var reasons = [];
+      if (!baselineOk(cfg)) reasons.push("這台裝置尚未與目前的 " + PROVIDER_LABELS[cfg.provider] + " 設定同步過（切換雲端後第一次）");
+      if (m.dirty) reasons.push("本機有尚未上傳的變更");
+      if (localNewer) reasons.push("本機最後修改時間比雲端新");
+      showConflict("下載衝突：將覆蓋本機資料",
+        "<div>" + reasons.join("；") + "。直接下載將覆蓋本機資料。</div>" +
+        timeTable(m.localUpdatedAt, row.updatedAt) +
+        "<table><tr><th></th><th>目前本機</th><th>雲端內容</th></tr>" +
+        "<tr><td>對照表勾選</td><td>" + countChecked(checks) + " 格</td><td>" + countChecked(v.pkg.checks) + " 格</td></tr>" +
+        "<tr><td>特殊暴露清冊</td><td>" + exposures.length + " 筆</td><td>" + v.pkg.exposures.length + " 筆</td></tr>" +
+        "<tr><td>手動新增項目</td><td>" + customItems.length + " 項</td><td>" + (v.pkg.customItems||[]).length + " 項</td></tr>" +
+        "<tr><td>人員名冊</td><td>" + personnel.length + " 人</td><td>" + rosterCountCell(v.pkg.personnel) + "</td></tr></table>",
+        "確認覆蓋下載", function(){ doDownload(true); },
+        "先上傳本機", function(){ doUpload(false); });
+      setMsg("sync-msg", "warn", "<b>偵測到衝突</b>，請在上方確認要覆蓋下載或先上傳本機。");
+      return;
+    }
+    applyPackage(v.pkg, "download", row.updatedAt);
+    checkedCloudAt = row.updatedAt;
+    cloudCheckState = "ok";
+    renderSyncStatus();
+    setMsg("sync-msg", "ok", "<b>下載成功</b>（" + PROVIDER_LABELS[cfg.provider] + "）：已套用雲端資料（雲端最後更新 " +
+      esc(fmtTime(row.updatedAt)) + "；" +
+      countsHtml(v.pkg.checks, v.pkg.exposures, v.pkg.customItems||[], v.pkg.personnel, v.pkg.frequencySettings) + "）。即時同步已啟用。");
+  }).catch(function(err){
+    cloudCheckState = "error";
+    renderSyncStatus();
+    setMsg("sync-msg", "err", "<b>下載失敗</b>：" + esc(syncErrorText(err, cfg)) + "本機資料未受影響。");
+  }).then(function(){ setSbBusy(false); });
 }
 document.getElementById("btn-sb-upload").addEventListener("click", function(){ doUpload(false); });
 document.getElementById("btn-sb-download").addEventListener("click", function(){ doDownload(false); });
 
-/* ---------- 複製 SQL ---------- */
-document.getElementById("btn-sql-copy").addEventListener("click", function(){
-  var sql = document.getElementById("sb-sql").textContent.trim();
-  var note = document.getElementById("sql-copy-note");
-  function done(){ note.textContent = "已複製，貼到 Supabase SQL Editor 執行"; }
-  function fallback(){
-    var ta = document.createElement("textarea");
-    ta.value = sql;
-    document.body.appendChild(ta);
-    ta.select();
-    try{ document.execCommand("copy"); done(); }
-    catch(e){ note.textContent = "複製失敗，請手動選取上方 SQL"; }
-    ta.remove();
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(sql).then(done).catch(fallback);
-  } else fallback();
+/* ---------- 複製建表 SQL／Firestore 規則 ---------- */
+document.querySelectorAll("[data-copy-target]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var text = document.getElementById(btn.getAttribute("data-copy-target")).textContent.trim();
+    var note = document.getElementById(btn.getAttribute("data-copy-note"));
+    function done(){ note.textContent = "已複製，貼到對應主控台執行／發布"; }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ note.textContent = "複製失敗，請手動選取上方內容"; }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  });
 });
 
 /* ---------- 即時同步 ---------- */
 var autoSyncTimer = null, autoUploadTimer = null, autoSyncing = false;
 function autoSyncOnce(){
   if (autoSyncing || sbBusy || document.hidden) return;
-  var settings = loadSettings();
-  if (!settings || inputsDifferFromSaved()) return;
+  var cfg = loadCloud();
+  if (!providerConfigured(cfg) || inputsDifferFromSaved()) return;
+  if (!baselineOk(cfg)){ renderSyncStatus(); return; }
   autoSyncing = true;
-  supaRequest(settings, REST_ROW + "&select=id,data,updated_at", "GET").then(function(res){
-    if (!res.ok) throw {http:res};
-    var row = Array.isArray(res.body) ? res.body[0] : null;
-    if (!row || isEmptyCloudData(row.data)){
-      if (syncMetaLoad().dirty) return autoUploadNow(settings);
+  cloudFetch(cfg).then(function(row){
+    if (!row){
+      if (syncMetaLoad().dirty) return autoUploadNow(cfg);
       checkedCloudAt = null; cloudCheckState = "ok"; renderSyncStatus(); return;
     }
-    checkedCloudAt = row.updated_at; cloudCheckState = "ok";
+    checkedCloudAt = row.updatedAt; cloudCheckState = "ok";
     var m = syncMetaLoad();
-    var cloudNewer = !m.cloudUpdatedAt || Date.parse(row.updated_at) > Date.parse(m.cloudUpdatedAt);
+    var cloudNewer = !m.cloudUpdatedAt || Date.parse(row.updatedAt) > Date.parse(m.cloudUpdatedAt);
     if (m.dirty){
       var localT = m.localUpdatedAt ? Date.parse(m.localUpdatedAt) : 0;
-      if (localT >= Date.parse(row.updated_at)) return autoUploadNow(settings);
+      if (localT >= Date.parse(row.updatedAt)) return autoUploadNow(cfg);
       var v1 = validatePackage(row.data);
-      if (v1.ok) applyPackage(v1.pkg, "download", row.updated_at);
+      if (v1.ok) applyPackage(v1.pkg, "download", row.updatedAt);
     } else if (cloudNewer){
       var v2 = validatePackage(row.data);
-      if (v2.ok) applyPackage(v2.pkg, "download", row.updated_at);
+      if (v2.ok) applyPackage(v2.pkg, "download", row.updatedAt);
     }
     renderSyncStatus();
   }).catch(function(){ cloudCheckState = "error"; renderSyncStatus(); })
     .then(function(){ autoSyncing = false; });
 }
-function autoUploadNow(settings){
+function autoUploadNow(cfg){
   var pkg = buildPackage();
   var nowIso = new Date().toISOString();
-  return supaRequest(settings, "/rest/v1/jiankang_state?on_conflict=id", "POST",
-    {id:"main", data:pkg, updated_at:nowIso}, "resolution=merge-duplicates,return=representation")
-    .then(function(up){
-      if (!up.ok) throw {http:up};
-      var saved = Array.isArray(up.body) ? up.body[0] : null;
-      var m = syncMetaLoad();
-      m.cloudUpdatedAt = (saved && saved.updated_at) || nowIso;
-      m.lastSyncAt = new Date().toISOString(); m.lastDirection = "即時上傳"; m.dirty = false;
-      syncMetaSave(m); checkedCloudAt = m.cloudUpdatedAt; cloudCheckState = "ok"; renderSyncStatus();
-    });
+  return cloudPush(cfg, pkg, nowIso).then(function(cloudAt){
+    markSynced(cfg, cloudAt, "即時上傳");
+    renderSyncStatus();
+  });
 }
 window.__scheduleAutoUpload = function(){
   clearTimeout(autoUploadTimer);
@@ -3138,13 +3417,13 @@ function startRealtimeSync(){
 }
 /* ---------- 初始化 ---------- */
 (function initSync(){
-  var s = loadSettings();
-  document.getElementById("sb-url").value = s.url;
-  document.getElementById("sb-key").value = s.anonKey;
+  var cfg = loadCloud();
+  fillCloudInputs(cfg);
+  showProvider(cfg.provider);
   renderSyncStatus();
   SYNC_SUPPRESS = false;
   startRealtimeSync();
 })();
 </script>
-<script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('sw-reloaded')){sessionStorage.setItem('sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1.4.4',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}</script></body>
+<script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('sw-reloaded')){sessionStorage.setItem('sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1.6.0',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}</script></body>
 </html>
