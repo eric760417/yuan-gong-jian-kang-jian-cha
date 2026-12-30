@@ -343,7 +343,7 @@ body.print-mode .mobile-list{display:none!important}
 <body>
 <div class="wrap">
 <header>
-  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.6.0</div>
+  <div class="form-no">EMPLOYEE HEALTH EXAMINATION · 職類對照表 · 公版 v1.6.1</div>
   <h1>員工健康檢查<br>職類對照表</h1>
   <p class="lede">七大職類 × <b>法定一般項目＋特殊加作＋食安供膳＋手動新增項目</b>勾選對照，附科室單位建議、<b>AI 主動判斷</b>、<b>人員名冊健檢追蹤（依年齡自動推算）</b>與特殊作業暴露清冊。預設勾選為<b>建議範例</b>，須經職業安全衛生室盤點後，才是院方規定。</p>
   <div class="stamp">待確認</div>
@@ -683,7 +683,7 @@ body.print-mode .mobile-list{display:none!important}
 
 <!-- ============ 資料同步 ============ -->
 <section id="tab-sync" hidden>
-  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.6.0</span></h2>
+  <h2>資料同步與備份 <span style="font-size:.55em;color:#14503c">公版 v1.6.1</span></h2>
   <p class="sub">兩種方式都涵蓋<b>對照表勾選＋特殊暴露清冊＋手動新增項目＋人員名冊＋檢查頻率設定</b>全包。<b>即時同步</b>：開啟自動下載、變更自動上傳（800ms 防抖）、每 10 秒自動更新、回到前景或恢復連線立即更新，不需手動上傳／下載；衝突以最新時間為準。雲端三選一：<b>Supabase（已預設帶入公開專案，見下方警示）／Firebase Firestore／Appwrite</b>，同一時間使用一個，設定一次後全自動；切換雲端後第一次請先手動選上傳或下載，避免覆蓋。JSON 備份不含雲端設定與金鑰。</p>
 
   <div class="sync-strip" aria-label="同步狀態">
@@ -880,7 +880,7 @@ service cloud.firestore {
 </section>
 
 <footer>
-  <p><b>公版使用說明（v1.6.0）：</b>本頁為靜態公版，起始名冊空白、無個人資料；雲端即時同步三選一（Supabase／Firebase／Appwrite）；Supabase 已預設帶入公開專案（URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列資料，勿上傳含個資名冊），可改填自有專案或改用 Firebase／Appwrite，清除設定後回復 Supabase 公開預設。勾選、清冊與人員名冊存放在使用者自己的瀏覽器（localStorage），即時同步跨裝置共用，也可匯出 JSON 備份。清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
+  <p><b>公版使用說明（v1.6.1）：</b>本頁為靜態公版，起始名冊空白、無個人資料；雲端即時同步三選一（Supabase／Firebase／Appwrite）；Supabase 已預設帶入公開專案（URL 與 anon public key 寫入公版，任何人可讀寫雲端同一列資料，勿上傳含個資名冊），可改填自有專案或改用 Firebase／Appwrite，清除設定後回復 Supabase 公開預設。勾選、清冊與人員名冊存放在使用者自己的瀏覽器（localStorage），即時同步跨裝置共用，也可匯出 JSON 備份。清除瀏覽器資料將一併刪除本機進度，請定期匯出 JSON 備份。</p>
   <p><b>預設勾選為建議值</b>，非確定院方規定：特殊加作須經職業安全衛生室盤點實際暴露（必要時由職業醫學科醫師評估），廚房供膳項目依食品安全衛生法規分別辦理。法規查證日期：2026-12-28。</p>
   <p>科室單位清單來源：<a href="https://www.kln.mohw.gov.tw/?aid=102" target="_blank" rel="noopener">衛生福利部基隆醫院 — 科室單位</a>（供核對；其他醫院請依貴院編制調整）。</p>
   <p>設計方法：unslop by <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Damir Sokolovsky</a>，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權致謝。</p>
@@ -1277,8 +1277,9 @@ function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(function(b){
     b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false");
   });
-  ["matrix","dept","roster","exposure","infection","sync"].forEach(function(n){
-    document.getElementById("tab-" + n).hidden = n !== name;
+  ["matrix","dept","roster","exposure","custom","sync"].forEach(function(n){
+    var el = document.getElementById("tab-" + n);
+    if (el) el.hidden = n !== name;
   });
   if (name === "roster" && typeof renderRoster === "function") renderRoster();
   if (name === "dept" && typeof renderDepts === "function") renderDepts();
@@ -3425,5 +3426,5 @@ function startRealtimeSync(){
   startRealtimeSync();
 })();
 </script>
-<script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('sw-reloaded')){sessionStorage.setItem('sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1.6.0',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}</script></body>
+<script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__hadController&&!sessionStorage.getItem('sw-reloaded')){sessionStorage.setItem('sw-reloaded','1');location.reload()}});navigator.serviceWorker.register('sw.js?v=1.6.1',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}</script></body>
 </html>

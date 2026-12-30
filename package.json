@@ -1,6 +1,6 @@
 {
   "name": "yuan-gong-jian-kang-jian-cha",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "description": "員工健康檢查職類對照表（公版）PWA 與 Android 打包",
   "scripts": {
